@@ -1,0 +1,49 @@
+import React, { useEffect, useRef } from 'react';
+import { Animated, StatusBar, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import CoffeeLogo from '../../components/auth/CoffeeLogo';
+import LoadingSpinner from '../../components/auth/LoadingSpinner';
+import { APP_NAME, useAppTheme } from '../../context/ThemeContext';
+import type { RootStackParamList } from '../../navigation/types';
+
+type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
+
+const SPLASH_MS = 2200;
+
+export default function SplashScreen({ navigation }: Props) {
+  const { colors, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
+  const fade = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(fade, { toValue: 1, duration: 600, useNativeDriver: true }).start();
+    const t = setTimeout(() => navigation.replace('Onboarding'), SPLASH_MS);
+    return () => clearTimeout(t);
+  }, [fade, navigation]);
+
+  const scale = fade.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] });
+
+  return (
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
+      <Animated.View style={[styles.center, { opacity: fade, transform: [{ scale }] }]}>
+        <CoffeeLogo size={124} color={colors.primary} />
+        <Animated.Text style={[styles.brand, { color: colors.text }]}>{APP_NAME}</Animated.Text>
+      </Animated.View>
+      <View style={[styles.loader, { bottom: insets.bottom + 72 }]}>
+        <LoadingSpinner size={46} stroke={6} color={colors.primary} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  center: { alignItems: 'center' },
+  brand: { fontSize: 34, fontWeight: '800', marginTop: 18, letterSpacing: 0.3 },
+  loader: { position: 'absolute', alignSelf: 'center' },
+});

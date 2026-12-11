@@ -1,0 +1,16 @@
+{
+  "name": "caffely-realtime-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chat + WebRTC call signaling for the Caffely app (customer <-> driver).",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

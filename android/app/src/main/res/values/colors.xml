@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher icon background (matches the app's dark background). -->
+    <color name="ic_launcher_background">#181A20</color>
+    <!-- Window colour behind the system splash / before JS loads. -->
+    <color name="splash_background">#FFFFFF</color>
+</resources>
