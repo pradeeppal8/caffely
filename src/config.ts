@@ -13,6 +13,15 @@ const RELEASE_SERVER_URL = 'http://192.168.1.9:3000';
 export const SERVER_URL = __DEV__ ? DEV_SERVER_URL : RELEASE_SERVER_URL;
 
 /**
+ * Public address other phones can open (QR codes / shared links point here).
+ * Must not be localhost. Replace with your real domain (https) when the server is hosted.
+ */
+export const PUBLIC_WEB_URL = RELEASE_SERVER_URL;
+
+/** Custom URL scheme registered in AndroidManifest.xml (caffely://referral/<CODE>). */
+export const APP_SCHEME = 'caffely';
+
+/**
  * STUN lets two phones find each other; on the same Wi-Fi / USB setup this is enough.
  * Calls across different networks (4G <-> Wi-Fi) need a TURN server added here.
  */

@@ -12,8 +12,8 @@ import {
   Text,
   TextInput,
   View,
-  useWindowDimensions,
 } from 'react-native';
+import { useAppDimensions } from '../../hooks/useAppDimensions';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
@@ -147,7 +147,7 @@ function AddressCard({
 
 export function SavedAddressScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'SavedAddress'>) {
   const { colors, isDark } = useAppTheme();
-  const { width } = useWindowDimensions();
+  const { width } = useAppDimensions();
   const { addresses, setPrimaryAddress, deleteAddress } = useStore();
   const [menu, setMenu] = useState<MenuState>(null);
 

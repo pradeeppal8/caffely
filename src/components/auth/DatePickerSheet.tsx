@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { APP_MAX_WIDTH } from '../../hooks/useAppDimensions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -89,7 +90,7 @@ export default function DatePickerSheet({
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' },
-  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+  sheet: { width: '100%', maxWidth: APP_MAX_WIDTH, alignSelf: 'center', borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   bar: {
     flexDirection: 'row',
     justifyContent: 'space-between',

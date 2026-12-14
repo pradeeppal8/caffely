@@ -9,9 +9,9 @@ import {
   StatusBar,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
 } from 'react-native';
+import { useAppDimensions } from '../../hooks/useAppDimensions';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import {
@@ -48,7 +48,7 @@ const QUICK: { label: string; icon: LucideIcon; tab: 'Prayer' | 'Quran' | 'Donat
 export default function HomeScreen() {
   const navigation = useNavigation();
   const { profile, isGuest } = useApp();
-  const { width } = useWindowDimensions();
+  const { width } = useAppDimensions();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [slide, setSlide] = useState(0);

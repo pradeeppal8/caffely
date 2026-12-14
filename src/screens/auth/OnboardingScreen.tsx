@@ -11,8 +11,8 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from 'react-native';
+import { useAppDimensions } from '../../hooks/useAppDimensions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Svg, { Path } from 'react-native-svg';
@@ -58,7 +58,7 @@ const TEXT_AREA_MIN = 210;
 export default function OnboardingScreen({ navigation }: Props) {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useAppDimensions();
 
   const listRef = useRef<FlatList<Slide>>(null);
   const scrollX = useRef(new Animated.Value(0)).current;
@@ -69,8 +69,20 @@ export default function OnboardingScreen({ navigation }: Props) {
   const curveDepth = Math.round(width * 0.1);
   const curveH = curveDepth + 4;
   const phoneW = Math.min(width * 0.74, heroH * 0.62, 320);
-  // Image mockups only show the top of the phone, so draw them wider; the curve crops the bottom.
-  const mockupW = Math.min(width * 0.86, 400);
+  const topPad = insets.top + 20;
+  // Green space above the curve that the phone can use.
+  const avail = heroH - topPad - curveDepth;
+
+  /**
+   * Phone mockup size + position. Phones: wide and cropped by the curve (as in the design).
+   * Short screens (TV / landscape): shrink so at least `minVisible` of the phone shows.
+   * Tall screens (tablets): the whole phone fits, so centre it in the green area.
+   */
+  const placeMockup = (aspect: number, maxW: number, minVisible: number) => {
+    const w = Math.max(120, Math.min(maxW, (avail / minVisible) * aspect));
+    const h = w / aspect;
+    return { w, h, top: h < avail ? topPad + (avail - h) / 2 : topPad };
+  };
   const isLast = index === SLIDES.length - 1;
 
   const finish = () => navigation.replace('AuthWelcome');
@@ -92,20 +104,24 @@ export default function OnboardingScreen({ navigation }: Props) {
 
   const renderItem = ({ item }: { item: Slide }) => {
     const { Mock } = item;
+    // Image mockups only show the top of the phone, so draw them wider; the curve crops the bottom.
+    const place = item.image
+      ? placeMockup(item.image.aspect, width * 0.86, 0.8)
+      : placeMockup(1 / 2.05, phoneW, 0.6);
     return (
       <View style={{ width, height: listH }}>
         <View style={[styles.hero, { height: heroH, backgroundColor: colors.primary }]}>
-          <View style={[styles.phoneWrap, { top: insets.top + 20 }]}>
+          <View style={[styles.phoneWrap, { top: place.top }]}>
             {item.image ? (
               // The supplied mockup already includes the phone body and side buttons.
               <Image
                 source={item.image.source}
-                style={{ width: mockupW, height: mockupW / item.image.aspect }}
+                style={{ width: place.w, height: place.h }}
                 resizeMode="contain"
                 accessibilityIgnoresInvertColors
               />
             ) : Mock ? (
-              <PhoneFrame width={phoneW}>
+              <PhoneFrame width={place.w}>
                 <Mock />
               </PhoneFrame>
             ) : null}

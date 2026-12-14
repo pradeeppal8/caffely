@@ -60,6 +60,8 @@ import AllSetScreen from '../screens/auth/AllSetScreen';
 import { useAppTheme } from '../context/ThemeContext';
 import { CallProvider } from '../context/CallContext';
 import { navigationRef } from './navigationRef';
+import ReferralLinkHandler from './ReferralLinkHandler';
+import ResponsiveFrame from '../components/ResponsiveFrame';
 import {
   DriverInfoScreen,
   DriverTrackingScreen,
@@ -119,8 +121,10 @@ export default function RootNavigator() {
   const authBg = { contentStyle: { backgroundColor: colors.background } };
   const authFade = { ...authBg, animation: 'fade' as const };
   return (
+    <ResponsiveFrame>
     <CallProvider>
     <NavigationContainer ref={navigationRef}>
+      <ReferralLinkHandler />
       <Stack.Navigator
         initialRouteName="Splash"
         screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
@@ -186,5 +190,6 @@ export default function RootNavigator() {
       </Stack.Navigator>
     </NavigationContainer>
     </CallProvider>
+    </ResponsiveFrame>
   );
 }

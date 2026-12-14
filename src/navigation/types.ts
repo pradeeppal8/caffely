@@ -71,7 +71,8 @@ export type RootStackParamList = {
   Onboarding: undefined;
   AuthWelcome: undefined;
   PasswordSignIn: undefined;
-  SignUp: undefined;
+  /** `referral` comes from a scanned referral QR / invite link. */
+  SignUp: { referral?: string } | undefined;
   ForgotPassword: { email?: string } | undefined;
   OtpVerification: { email: string };
   /** mode 'change' (from Security) goes back instead of signing in. */

@@ -7,8 +7,8 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from 'react-native';
+import { useAppDimensions } from '../../hooks/useAppDimensions';
 import Svg, { Path } from 'react-native-svg';
 import { useAppTheme } from '../../context/ThemeContext';
 import type { Promo } from '../../data/coffee';
@@ -49,7 +49,7 @@ function PromoBanner({ promo, width }: { promo: Promo; width: number }) {
 
 /** Auto-advancing promo banners with page dots (pauses while the user drags). */
 export default function PromoCarousel({ promos }: { promos: Promo[] }) {
-  const { width } = useWindowDimensions();
+  const { width } = useAppDimensions();
   const bannerW = width - 48;
   // Gap = side padding, so neighbouring banners sit fully off-screen (no slivers at the edges).
   const step = bannerW + GAP;

@@ -5,6 +5,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import CoffeeLogo from '../../components/auth/CoffeeLogo';
 import LoadingSpinner from '../../components/auth/LoadingSpinner';
 import { APP_NAME, useAppTheme } from '../../context/ThemeContext';
+import { useApp } from '../../context/AppContext';
 import type { RootStackParamList } from '../../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
@@ -16,9 +17,24 @@ export default function SplashScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const fade = useRef(new Animated.Value(0)).current;
 
+  const { inviteCode } = useApp();
+  const inviteRef = useRef(inviteCode);
+  inviteRef.current = inviteCode;
+
   useEffect(() => {
     Animated.timing(fade, { toValue: 1, duration: 600, useNativeDriver: true }).start();
-    const t = setTimeout(() => navigation.replace('Onboarding'), SPLASH_MS);
+    const t = setTimeout(() => {
+      const code = inviteRef.current;
+      if (code) {
+        // Opened from a friend's referral QR: go straight to Sign Up with the code filled in.
+        navigation.reset({
+          index: 1,
+          routes: [{ name: 'AuthWelcome' }, { name: 'SignUp', params: { referral: code } }],
+        });
+      } else {
+        navigation.replace('Onboarding');
+      }
+    }, SPLASH_MS);
     return () => clearTimeout(t);
   }, [fade, navigation]);
 

@@ -119,5 +119,6 @@ export function referralCode(seed: string) {
   return code;
 }
 
-export const referralMessage = (code: string) =>
-  `Join me on ${APP_NAME} and get a free coffee! Use my referral code: ${code}`;
+export const referralMessage = (code: string, link?: string) =>
+  `Join me on ${APP_NAME} and get a free coffee! Use my referral code: ${code}` +
+  (link ? `\n${link}` : '');

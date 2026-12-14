@@ -1,5 +1,6 @@
 import React from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { APP_MAX_WIDTH } from '../../hooks/useAppDimensions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check } from 'lucide-react-native';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -74,6 +75,9 @@ export default function CountryPicker({ visible, selected, onSelect, onClose }: 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' },
   sheet: {
+    width: '100%',
+    maxWidth: APP_MAX_WIDTH,
+    alignSelf: 'center',
     maxHeight: '60%',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,

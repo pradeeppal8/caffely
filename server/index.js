@@ -39,7 +39,53 @@ const roomSummary = r => ({
   last: r.messages[r.messages.length - 1] || null,
 });
 
+const APP_PACKAGE = 'com.domespaceapp';
+
+/**
+ * Landing page for the referral QR (/r/<CODE>). A phone's camera opens it in the browser,
+ * which immediately hands over to the app (caffely://referral/<CODE>). If the app isn't
+ * installed the page shows the code so it can be typed in after installing.
+ */
+function referralPage(code) {
+  const appUrl = `caffely://referral/${code}`;
+  const intentUrl = `intent://referral/${code}#Intent;scheme=caffely;package=${APP_PACKAGE};end`;
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join me on Caffely</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:#181A20;color:#fff;
+       min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center}
+  main{padding:32px 24px;max-width:360px}
+  h1{font-size:26px;margin:0 0 10px} p{color:#B8BCC6;line-height:1.5;margin:0 0 22px}
+  .code{font-size:28px;font-weight:800;letter-spacing:4px;background:#262A35;border-radius:14px;padding:16px;margin-bottom:24px}
+  a.btn{display:block;background:#00B14F;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:16px}
+  small{display:block;color:#8A8F9C;margin-top:18px;line-height:1.5}
+</style></head>
+<body><main>
+  <h1>Get a free coffee ☕</h1>
+  <p>Your friend invited you to Caffely. Open the app to sign up with their referral code.</p>
+  <div class="code">${code}</div>
+  <a class="btn" id="open" href="${intentUrl}">Open in Caffely</a>
+  <small>App not installed? Install Caffely, then enter the code above on the Sign Up screen.</small>
+</main>
+<script>
+  // Try to open the app straight away (works when the page was opened by the camera / QR scanner).
+  var ua = navigator.userAgent;
+  var target = /Android/i.test(ua) ? ${JSON.stringify(intentUrl)} : ${JSON.stringify(appUrl)};
+  document.getElementById('open').href = target;
+  setTimeout(function(){ location.href = target; }, 150);
+</script>
+</body></html>`;
+}
+
 const server = http.createServer((req, res) => {
+  const ref = (req.url || '').match(/^\/r\/([A-Za-z0-9]{4,16})\/?(?:[?#].*)?$/);
+  if (ref) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(referralPage(ref[1].toUpperCase()));
+    return;
+  }
   // Health check: open http://localhost:3000 in a browser.
   res.writeHead(200, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify({ ok: true, rooms: rooms.size }));

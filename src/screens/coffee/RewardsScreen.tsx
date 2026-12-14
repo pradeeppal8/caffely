@@ -10,6 +10,7 @@ import PillButton from '../../components/auth/PillButton';
 import { APP_NAME, useAppTheme } from '../../context/ThemeContext';
 import { useApp } from '../../context/AppContext';
 import { referralCode, referralMessage } from '../../data/rewards';
+import { referralLink } from '../../services/deepLinks';
 import type { RootStackParamList } from '../../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Rewards'>;
@@ -18,13 +19,14 @@ export default function RewardsScreen({ navigation }: Props) {
   const { colors, isDark } = useAppTheme();
   const { profile } = useApp();
   const code = referralCode(profile.email || 'guest');
+  const link = referralLink(code);
 
   const copy = () => {
     Clipboard.setString(code);
     Alert.alert('Copied', `Referral code ${code} copied to clipboard.`);
   };
 
-  const share = () => Share.share({ message: referralMessage(code) }).catch(() => {});
+  const share = () => Share.share({ message: referralMessage(code, link) }).catch(() => {});
 
   const info = () =>
     Alert.alert(
@@ -49,7 +51,8 @@ export default function RewardsScreen({ navigation }: Props) {
         <View style={[styles.qrBox, { backgroundColor: colors.surface }]}>
           {/* White quiet zone keeps the code scannable in dark mode. */}
           <View style={styles.qrInner}>
-            <QRCode value={referralMessage(code)} size={210} color="#000000" backgroundColor="#FFFFFF" />
+            {/* Scanning opens the referral link -> the app's Sign Up with this code filled in. */}
+            <QRCode value={link} size={210} color="#000000" backgroundColor="#FFFFFF" />
           </View>
         </View>
 

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Mail } from 'lucide-react-native';
@@ -12,15 +12,22 @@ import { EMAIL_RE, MIN_PASSWORD } from './authShared';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SignUp'>;
 
-export default function SignUpScreen({ navigation }: Props) {
+export default function SignUpScreen({ navigation, route }: Props) {
   const { colors } = useAppTheme();
-  const { signIn } = useApp();
+  const { signIn, inviteCode } = useApp();
   const passwordRef = useRef<TextInput>(null);
   const referralRef = useRef<TextInput>(null);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [referral, setReferral] = useState('');
+  const [referral, setReferral] = useState(route.params?.referral ?? inviteCode ?? '');
+
+  // A referral link opened while this screen is already showing.
+  useEffect(() => {
+    if (route.params?.referral) {
+      setReferral(route.params.referral);
+    }
+  }, [route.params?.referral]);
   const [agreed, setAgreed] = useState(false);
   const [touched, setTouched] = useState({ email: false, password: false });
 

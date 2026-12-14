@@ -8,6 +8,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { APP_MAX_WIDTH } from '../../hooks/useAppDimensions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { ChevronRight, Copy } from 'lucide-react-native';
@@ -236,7 +237,7 @@ const styles = StyleSheet.create({
   segmentItem: { flex: 1, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   segmentText: { fontSize: 15, fontWeight: '700' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' },
-  sheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 10, paddingHorizontal: 24 },
+  sheet: { width: '100%', maxWidth: APP_MAX_WIDTH, alignSelf: 'center', borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 10, paddingHorizontal: 24 },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginBottom: 16 },
   sheetTitle: { fontSize: 20, fontWeight: '800', textAlign: 'center' },
   sheetRule: { marginVertical: 16 },

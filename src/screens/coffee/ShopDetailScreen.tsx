@@ -11,8 +11,8 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from 'react-native';
+import { useAppDimensions } from '../../hooks/useAppDimensions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
@@ -100,7 +100,7 @@ function InfoRow({
 export default function ShopDetailScreen({ navigation, route }: Props) {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width } = useAppDimensions();
 
   const shop = SHOPS.find(s => s.id === route.params.shopId) ?? SHOPS[0];
   const details = useMemo(() => getShopDetails(shop), [shop]);

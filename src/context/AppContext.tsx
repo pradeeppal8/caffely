@@ -26,6 +26,9 @@ type AppState = {
   favoriteIds: string[];
   isFavorite: (id: string) => boolean;
   toggleFavorite: (id: string) => void;
+  /** Referral code from a scanned QR / opened invite link, pre-filled on Sign Up. */
+  inviteCode: string | null;
+  setInviteCode: (code: string | null) => void;
 };
 
 /** Demo favourites so the Favorite Coffee screen isn't empty on first run. */
@@ -48,10 +51,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile>(defaultProfile);
   const [isGuest, setIsGuest] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<string[]>(DEFAULT_FAVORITES);
+  const [inviteCode, setInviteCode] = useState<string | null>(null);
 
   const value = useMemo<AppState>(
     () => ({
       profile,
+      inviteCode,
+      setInviteCode,
       isGuest,
       favoriteIds,
       isFavorite: id => favoriteIds.includes(id),
@@ -74,7 +80,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setFavoriteIds(DEFAULT_FAVORITES);
       },
     }),
-    [profile, isGuest, favoriteIds],
+    [profile, isGuest, favoriteIds, inviteCode],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

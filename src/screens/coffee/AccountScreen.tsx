@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Alert,
   Image,
   Pressable,
   ScrollView,
@@ -75,7 +74,6 @@ function SectionHeader({ title }: { title: string }) {
   );
 }
 
-const soon = (what: string) => () => Alert.alert(what, 'Coming soon.');
 
 export default function AccountScreen() {
   const { colors, isDark, toggle } = useAppTheme();
@@ -129,7 +127,10 @@ export default function AccountScreen() {
               {profile.email}
             </Text>
           </View>
-          <Pressable onPress={soon('My QR code')} hitSlop={10} accessibilityLabel="My QR code">
+          <Pressable
+            onPress={() => navigation.navigate('Rewards')}
+            hitSlop={10}
+            accessibilityLabel="My referral QR code">
             <QrCode size={26} color={colors.text} />
           </Pressable>
         </View>
