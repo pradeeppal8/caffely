@@ -4,6 +4,7 @@ import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ThemeColor from '@/components/ThemeColor';
+import CookieConsent from '@/components/CookieConsent';
 import { AuthProvider, CartProvider, ToastProvider } from '@/lib/store';
 import { THEME_BOOT_SCRIPT } from '@/lib/themeColor';
 
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Header />
               <main>{children}</main>
               <Footer />
+              <CookieConsent />
             </CartProvider>
           </AuthProvider>
         </ToastProvider>

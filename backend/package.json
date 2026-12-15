@@ -9,7 +9,8 @@
     "dev": "node src/server.js",
     "start": "node src/server.js",
     "seed": "node src/seed.js --reset",
-    "db:stop": "node src/dbStop.js"
+    "db:stop": "node src/dbStop.js",
+    "db:copy": "node src/dbCopy.js"
   },
   "engines": {
     "node": ">=18"

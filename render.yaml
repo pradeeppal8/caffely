@@ -1,0 +1,34 @@
+# Render Blueprint for the Caffely API (backend/). Render → New → Blueprint → pick this repo.
+# Values marked `sync: false` are asked for in the Render dashboard (never commit them).
+services:
+  - type: web
+    name: caffely-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    # mongodb-memory-server (local dev database) is optional — not needed with Atlas.
+    buildCommand: npm install --omit=optional
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: MONGOMS_DISABLE_POSTINSTALL
+        value: "1"
+      - key: MONGODB_URI # mongodb+srv://… from MongoDB Atlas
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@caffely.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: APP_API_KEY # same value as APP_API_KEY in src/config.ts of the mobile app
+        sync: false
+      - key: USD_TO_INR
+        value: "83"
+      # Website on Vercel + admin panel / website running locally.
+      - key: CORS_ORIGIN
+        value: https://caffely.vercel.app,http://localhost:5180,http://localhost:3100
+      - key: CORS_ALLOW_LAN
+        value: "false"
