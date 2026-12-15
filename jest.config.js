@@ -8,4 +8,6 @@ module.exports = {
       '<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js',
   },
   setupFiles: ['./jest.setup.js'],
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/admin/', '<rootDir>/server/', '<rootDir>/backend/', '<rootDir>/website/'],
+  modulePathIgnorePatterns: ['<rootDir>/admin/', '<rootDir>/backend/', '<rootDir>/website/'],
 };

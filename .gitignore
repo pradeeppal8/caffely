@@ -76,3 +76,8 @@ yarn-error.log
 
 # Release signing secrets
 android/keystore.properties
+
+# Admin panel (Vite) build output
+admin/dist/
+admin/.env
+*.tsbuildinfo

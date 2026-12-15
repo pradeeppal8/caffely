@@ -1,3 +1,5 @@
 {
-  "extends": "@react-native/typescript-config"
+  "extends": "@react-native/typescript-config",
+  // admin/ (web admin panel), backend/ (REST API) and website/ (Next.js site) are separate projects.
+  "exclude": ["**/Pods/**", "admin", "backend", "website"]
 }

@@ -18,6 +18,15 @@ export const SERVER_URL = __DEV__ ? DEV_SERVER_URL : RELEASE_SERVER_URL;
  */
 export const PUBLIC_WEB_URL = RELEASE_SERVER_URL;
 
+/**
+ * Caffely REST API (see /backend) — orders placed in the app are sent here and show up in the
+ * admin panel. USB / emulator: `adb reverse tcp:5000 tcp:5000`. Release APK: PC's Wi-Fi IP.
+ */
+export const API_URL = __DEV__ ? 'http://localhost:5000/api' : 'http://192.168.1.9:5000/api';
+
+/** Must match APP_API_KEY in backend/.env. (Ships in the app — not a secret, just a gate.) */
+export const APP_API_KEY = 'girqt9foav5n8zmj620bpwcslek14yxd';
+
 /** Custom URL scheme registered in AndroidManifest.xml (caffely://referral/<CODE>). */
 export const APP_SCHEME = 'caffely';
 

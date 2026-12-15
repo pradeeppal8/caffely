@@ -29,6 +29,9 @@ jest.mock('socket.io-client', () => {
   return { io: jest.fn(() => socket) };
 });
 
+// No network in tests: keep the default theme colour.
+jest.mock('./src/services/settingsApi', () => ({ fetchThemeColor: jest.fn(() => Promise.resolve(null)) }));
+
 // Native pickers have no JS fallback in the test environment.
 jest.mock('react-native-image-picker', () => ({
   launchCamera: jest.fn(() => Promise.resolve({ didCancel: true })),

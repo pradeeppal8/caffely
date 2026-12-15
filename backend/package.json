@@ -1,0 +1,28 @@
+{
+  "name": "caffely-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Caffely REST API (Node.js + Express + MongoDB) for the admin panel",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node src/server.js",
+    "start": "node src/server.js",
+    "seed": "node src/seed.js --reset",
+    "db:stop": "node src/dbStop.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.2"
+  },
+  "optionalDependencies": {
+    "mongodb-memory-server": "^10.1.2"
+  }
+}

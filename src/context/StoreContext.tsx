@@ -25,6 +25,8 @@ import {
   WALLET_NAME,
 } from '../data/payments';
 import { POINTS_HISTORY, PointsEntry, VOUCHERS } from '../data/rewards';
+import { buildOrderPayload, sendOrder, sendOrderStatus } from '../services/ordersApi';
+import { useApp } from './AppContext';
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */
@@ -223,6 +225,7 @@ const emptyCheckout = (): CheckoutDraft => ({
 const StoreContext = createContext<StoreState | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const { profile } = useApp();
   const [basket, setBasket] = useState<Basket>({ shopId: null, lines: [] });
   const [checkout, setCheckoutState] = useState<CheckoutDraft>(emptyCheckout);
   const [orders, setOrders] = useState<Order[]>(SEED_ORDERS);
@@ -310,9 +313,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setOrders(list => [order, ...list]);
       setBasket({ shopId: null, lines: [] });
       setCheckoutState(emptyCheckout());
+      // Show it in the admin panel (background, retried if the server is unreachable).
+      sendOrder(
+        buildOrderPayload({
+          id: order.id,
+          lines: order.lines,
+          mode: order.mode,
+          total: pricing.total,
+          deliveryAddress: order.deliveryAddress,
+          payment: order.paymentLabel,
+          customer: {
+            name: `${profile.firstName} ${profile.lastName}`.trim(),
+            email: profile.email,
+            phone: profile.mobile,
+          },
+        }),
+      );
       return { ok: true, orderId: order.id };
     },
-    [basket, checkout, pointsBalance, walletBalance, addTx, paymentShort],
+    [basket, checkout, pointsBalance, walletBalance, addTx, paymentShort, profile],
   );
 
   const value = useMemo<StoreState>(
@@ -341,6 +360,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       cancelOrder: id => {
         const order = orders.find(o => o.id === id);
         setOrders(list => list.map(o => (o.id === id ? { ...o, status: 'canceled' } : o)));
+        if (order?.status === 'active') {
+          sendOrderStatus(id, 'Cancelled');
+        }
         if (order && order.status === 'active' && order.paymentId === 'wallet') {
           setWalletBalance(b => Math.round((b + order.pricing.total) * 100) / 100);
           addTx({ title: 'Refund', amount: order.pricing.total, method: WALLET_NAME });
@@ -354,6 +376,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           return; // already completed / canceled — don't award twice
         }
         setOrders(list => list.map(o => (o.id === id ? { ...o, status: 'completed' } : o)));
+        sendOrderStatus(id, 'Delivered');
         if (points > 0) {
           setPointsHistory(h => [{ id: makeId('P'), amount: points, at: new Date() }, ...h]);
         }
