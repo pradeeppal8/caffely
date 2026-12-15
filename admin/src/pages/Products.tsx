@@ -1,3 +1,4 @@
+import { asset } from '../asset';
 import { useMemo, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { api, Product } from '../api';
@@ -107,7 +108,7 @@ export default function Products() {
                 <tr key={p.id}>
                   <td>
                     <div className="cell-product">
-                      <div className="thumb"><img src={p.image} alt="" /></div>
+                      <div className="thumb"><img src={asset(p.image)} alt="" /></div>
                       <div><b>{p.name}</b><div className="muted" style={{ fontSize: 12 }}>{p.code}</div></div>
                     </div>
                   </td>

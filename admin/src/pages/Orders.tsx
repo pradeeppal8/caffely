@@ -1,3 +1,4 @@
+import { asset } from '../asset';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Download, Search } from 'lucide-react';
@@ -113,7 +114,7 @@ export default function Orders() {
                   </td>
                   <td>
                     <div className="cell-product">
-                      <div className="thumb">{o.product ? <img src={o.product.image} alt="" /> : null}</div>
+                      <div className="thumb">{o.product ? <img src={asset(o.product.image)} alt="" /> : null}</div>
                       <div>
                         {o.product?.name ?? 'Deleted product'}
                         {o.items && o.items.length > 1 ? <span className="muted"> + {o.items.length - 1} more</span> : null}

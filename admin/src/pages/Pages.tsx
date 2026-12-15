@@ -1,3 +1,4 @@
+import { asset } from '../asset';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -24,7 +25,7 @@ export function Categories() {
       <div className="cards-grid">
         {items.map(c => (
           <div key={c.name} className="card card-pad" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div className="thumb" style={{ width: 64, height: 64 }}><img src={c.image} alt="" /></div>
+            <div className="thumb" style={{ width: 64, height: 64 }}><img src={asset(c.image)} alt="" /></div>
             <div>
               <b style={{ fontSize: 17 }}>{c.name}</b>
               <div className="muted">{c.products} products</div>
@@ -199,7 +200,7 @@ export function Reviews() {
         {(data?.items ?? []).map(r => (
           <div key={r.id} className="card card-pad">
             <div className="cell-product">
-              <div className="thumb" style={{ width: 44, height: 44 }}>{r.product ? <img src={r.product.image} alt="" /> : null}</div>
+              <div className="thumb" style={{ width: 44, height: 44 }}>{r.product ? <img src={asset(r.product.image)} alt="" /> : null}</div>
               <div><b>{r.customer?.name ?? 'Customer'}</b><div className="muted" style={{ fontSize: 13 }}>{r.product?.name ?? '—'}</div></div>
               <span style={{ marginLeft: 'auto' }}><Stars n={r.rating} /></span>
             </div>
@@ -497,7 +498,7 @@ export function Login() {
           setBusy(false);
         }
       }}>
-        <div className="brand"><img src="/images/logo.png" alt="" /><b>Caffely</b></div>
+        <div className="brand"><img src={asset('/images/logo.png')} alt="" /><b>Caffely</b></div>
         <div style={{ display: 'grid', gap: 14 }}>
           <label className="field">Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" /></label>
           <label className="field">Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" /></label>

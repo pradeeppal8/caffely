@@ -1,3 +1,4 @@
+import { asset } from '../asset';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -83,7 +84,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
       <div className={`backdrop ${open ? 'open' : ''}`} onClick={onClose} />
       <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="Main navigation">
         <div className="brand">
-          <img src="/images/logo.png" alt="" />
+          <img src={asset('/images/logo.png')} alt="" />
           <b>Caffely</b>
           {/* <span>Admin Panel</span> */}
         </div>
@@ -99,7 +100,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
         </nav>
         {/* The whole banner (with its "View Shop" button) opens Products. */}
         <Link to="/products" className="promo-banner" onClick={onClose} aria-label="Good Coffee Good Mood — View Shop">
-          <img src="/images/sidebar_promo.png" alt="" />
+          <img src={asset('/images/sidebar_promo.png')} alt="" />
         </Link>
       </aside>
     </>

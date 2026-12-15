@@ -1,3 +1,4 @@
+import { asset } from '../asset';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -94,7 +95,7 @@ function SalesOverview({ data, days, setDays }: { data: DashboardData['sales']; 
   }));
   return (
     <div className="card sales">
-      <img className="sales-cup" src="/images/logo.png" alt="" />
+      <img className="sales-cup" src={asset('/images/logo.png')} alt="" />
       <div className="card-head">
         <h3><BarChart3 size={22} color="#3ee6a6" /> Sales Overview</h3>
         <select className="pill-select" value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Sales range">
@@ -142,7 +143,7 @@ function RecentOrders({ orders }: { orders: DashboardData['recentOrders'] }) {
       <ul>
         {orders.map(o => (
           <li key={o.id}>
-            <div className="thumb">{o.product ? <img src={o.product.image} alt="" /> : null}</div>
+            <div className="thumb">{o.product ? <img src={asset(o.product.image)} alt="" /> : null}</div>
             <div>
               <div className="id">{o.orderNo}</div>
               <div className="sub">{o.product?.name ?? 'Deleted product'} ({o.qty}x)</div>
@@ -169,7 +170,7 @@ function TopProducts({ products }: { products: DashboardData['topProducts'] }) {
         {products.map((p, i) => (
           <li key={p.id}>
             <span className={`rank r${i + 1}`}>{i + 1}</span>
-            <div className="thumb"><img src={p.image} alt="" /></div>
+            <div className="thumb"><img src={asset(p.image)} alt="" /></div>
             <div>
               <b>{p.name}</b>
               <div className="muted" style={{ fontSize: 13 }}>{p.sold.toLocaleString('en-IN')} sold</div>
@@ -257,7 +258,7 @@ export default function Dashboard() {
               <h2>Grow Your Caffely Business</h2>
               <p>Manage orders, track sales and delight your customers.</p>
               <Link className="btn" to="/analytics">View Analytics →</Link>
-              <img src="/images/cups/cup_m8.png" alt="" />
+              <img src={asset('/images/cups/cup_m8.png')} alt="" />
             </div>
           </section>
         </div>

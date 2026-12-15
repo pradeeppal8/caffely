@@ -117,7 +117,7 @@ export async function seedIfEmpty() {
 }
 
 // `npm run seed` → reset demo data.
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { connectDb, disconnectDb } = await import('./db.js');
   await connectDb();
   await Promise.all([Product.deleteMany({}), Customer.deleteMany({}), Order.deleteMany({}), Review.deleteMany({})]);
