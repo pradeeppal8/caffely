@@ -41,10 +41,28 @@ app.use(
 app.use(express.json({ limit: '200kb' }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
+// Opening the API address in a browser shows what it is instead of an error.
+const about = (_req, res) =>
+  res.json({
+    name: 'Caffely API',
+    ok: true,
+    endpoints: {
+      health: '/api/health',
+      website: '/api/public/… (menu, reviews, orders, bookings)',
+      app: '/api/app/… (mobile app, X-App-Key)',
+      admin: '/api/auth/login, then /api/… with a Bearer token',
+    },
+  });
+app.get(['/', '/api', '/api/'], about);
 app.use((_req, _res, next) => ready().then(() => next(), next));
 app.use('/api/auth', authRouter);
 app.use('/api/app', appApi); // Caffely mobile app (X-App-Key)
 app.use('/api/public', publicApi); // Caffely website (customers)
 app.use('/api', requireAuth, api); // everything else needs a signed-in admin
 app.use('/api', (_req, res) => res.status(404).json({ message: 'Not found' }));
+// Anything outside /api (e.g. a mistyped address) → JSON 404 instead of "Cannot GET …".
+app.use((req, res) => res.status(404).json({ message: `Not found: ${req.path}. The API lives under /api` }));
 app.use(errorHandler);
+
+// Vercel also picks up src/app.js as an Express entry point, so it needs a default export too.
+export default app;

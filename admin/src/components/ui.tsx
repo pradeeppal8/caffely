@@ -4,7 +4,7 @@ import type { OrderStatus } from '../data/mock';
 export const toneOf = (status: OrderStatus | string) =>
   status === 'Delivered' || status === 'Confirmed' || status === 'Active'
     ? 'ok'
-    : status === 'Processing'
+    : status === 'Processing' || status === 'Out for Delivery'
       ? 'info'
       : status === 'Pending'
         ? 'warn'

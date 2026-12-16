@@ -57,7 +57,7 @@ export type MenuItem = {
 
 export type Review = { id: string; name: string; product: string; rating: number; text: string; postedAt: string };
 
-export type OrderStatus = 'Pending' | 'Processing' | 'Delivered' | 'Cancelled';
+export type OrderStatus = 'Pending' | 'Processing' | 'Out for Delivery' | 'Delivered' | 'Cancelled';
 export type Order = {
   id: string;
   orderNo: string;
@@ -67,7 +67,10 @@ export type Order = {
   total: number;
   payment: string;
   deliveryAddress: string;
-  items: { name: string; qty: number; price: number }[];
+  /** When each status was reached (older orders may not have it). */
+  statusHistory?: { status: OrderStatus; at: string }[];
+  customer?: { name: string; phone: string } | null;
+  items: { name: string; qty: number; price: number; image?: string }[];
 };
 
 export type Customer = { id: string; name: string; email: string; phone: string };

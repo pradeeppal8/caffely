@@ -108,5 +108,5 @@ export function PageHero({ title, subtitle, image, children }: { title: string; 
 }
 
 export function StatusPill({ status }: { status: string }) {
-  return <span className={`status ${status}`}>{status}</span>;
+  return <span className={`status ${status.replace(/s+/g, '-')}`}>{status}</span>;
 }

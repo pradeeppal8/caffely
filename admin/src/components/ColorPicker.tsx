@@ -5,11 +5,154 @@ import { normalizeHex, readableOn } from '../color';
 /** Palette shown in the picker (4 × 4), the app's default green first. */
 export const SWATCHES = [
   '#00B265', '#16A085', '#2ECC71', '#27AE60',
-  '#3498DB', '#2980B9', '#C8906D', '#8E44AD',
+  '#1E1E1E', '#2980B9', '#C8906D', '#8E44AD',
   '#34495E', '#145C3E', '#542C3C', '#9D6777',
   '#BC7B6F', '#C592A8', '#05B084', '#5D9F96',
+  '#B7A771', '#153933', '#362806', '#562F54'
 ];
 
+/**
+ * Website themes: one per "Website Background Color" swatch. The website applies the matching
+ * text / heading / icon / photo-overlay colours (same list in website/lib/webThemes.ts).
+ */
+export const THEME_COLORS = [
+  {
+    background: '#5C3028',
+    text: '#FFFFFF',
+    secondaryText: '#E8D5CF',
+    heading: '#FFF4EE',
+    icon: '#DEA785',
+    imageOverlay: 'rgba(45, 20, 15, 0.45)',
+  },
+  {
+    background: '#8F6779',
+    text: '#FFFFFF',
+    secondaryText: '#F0E2E9',
+    heading: '#FFF5FA',
+    icon: '#F5C9D9',
+    imageOverlay: 'rgba(50, 25, 40, 0.40)',
+  },
+  {
+    background: '#5A322A',
+    text: '#FFFFFF',
+    secondaryText: '#EAD6CF',
+    heading: '#FFF4EE',
+    icon: '#DEA785',
+    imageOverlay: 'rgba(40, 18, 12, 0.45)',
+  },
+  {
+    background: '#094542',
+    text: '#FFFFFF',
+    secondaryText: '#C8E5DF',
+    heading: '#E9FFFA',
+    icon: '#65D6C0',
+    imageOverlay: 'rgba(0, 30, 28, 0.45)',
+  },
+  {
+    background: '#DEA785',
+    text: '#352018',
+    secondaryText: '#684A3A',
+    heading: '#29170F',
+    icon: '#5C3028',
+    imageOverlay: 'rgba(80, 40, 20, 0.20)',
+  },
+  {
+    background: '#6F2451',
+    text: '#FFFFFF',
+    secondaryText: '#F0D5E5',
+    heading: '#FFF0F8',
+    icon: '#F3A8D0',
+    imageOverlay: 'rgba(40, 5, 25, 0.45)',
+  },
+  {
+    background: '#05250B',
+    text: '#FFFFFF',
+    secondaryText: '#C9D9CA',
+    heading: '#E9FFE9',
+    icon: '#79D68A',
+    imageOverlay: 'rgba(0, 15, 0, 0.50)',
+  },
+  {
+    background: '#562F54',
+    text: '#FFFFFF',
+    secondaryText: '#E4D3E5',
+    heading: '#FFF2FF',
+    icon: '#D8A7DD',
+    imageOverlay: 'rgba(25, 5, 30, 0.45)',
+  },
+  {
+    background: '#015A84',
+    text: '#FFFFFF',
+    secondaryText: '#D1E9F5',
+    heading: '#F0FAFF',
+    icon: '#80D5F5',
+    imageOverlay: 'rgba(0, 25, 55, 0.40)',
+  },
+  {
+    background: '#28694B',
+    text: '#FFFFFF',
+    secondaryText: '#D5EBDD',
+    heading: '#F0FFF5',
+    icon: '#9AE6B4',
+    imageOverlay: 'rgba(5, 35, 20, 0.40)',
+  },
+  {
+    background: '#9D6777',
+    text: '#FFFFFF',
+    secondaryText: '#F2E0E5',
+    heading: '#FFF5F7',
+    icon: '#FFD0DD',
+    imageOverlay: 'rgba(50, 20, 30, 0.40)',
+  },
+  {
+    background: '#542C3C',
+    text: '#FFFFFF',
+    secondaryText: '#E9D5DE',
+    heading: '#FFF1F6',
+    icon: '#E9A9C0',
+    imageOverlay: 'rgba(30, 5, 15, 0.45)',
+  },
+  {
+    background: '#B7A771',
+    text: '#292417',
+    secondaryText: '#51482D',
+    heading: '#211C0E',
+    icon: '#5C4A1E',
+    imageOverlay: 'rgba(40, 30, 10, 0.20)',
+  },
+  {
+    background: '#1E1E1E',
+    text: '#FFFFFF',
+    secondaryText: '#C8C8C8',
+    heading: '#FFFFFF',
+    icon: '#B7A771',
+    imageOverlay: 'rgba(0, 0, 0, 0.55)',
+  },
+  {
+    background: '#153933',
+    text: '#FFFFFF',
+    secondaryText: '#C9DDD8',
+    heading: '#EFFFF9',
+    icon: '#8EDBC6',
+    imageOverlay: 'rgba(0, 20, 15, 0.45)',
+  },
+  {
+    background: '#362806',
+    text: '#FFFFFF',
+    secondaryText: '#E5D9B8',
+    heading: '#FFF8E5',
+    icon: '#E6C76F',
+    imageOverlay: 'rgba(20, 12, 0, 0.45)',
+  },
+  {
+    background: '#0FA08F',
+    text: '#FFFFFF',
+    secondaryText: '#D2F5EF',
+    heading: '#F0FFFC',
+    icon: '#B2FFF0',
+    imageOverlay: 'rgba(0, 40, 35, 0.40)',
+  },
+];
 /**
  * Swatch button that opens a palette + hex field. Nothing changes until "Ok" is pressed;
  * Escape or clicking outside cancels.

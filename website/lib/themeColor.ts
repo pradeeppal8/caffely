@@ -4,14 +4,18 @@
  *  - webBackground ("Website Background Color") → header, hero, footer, menu drawer, login side…
  * Both are applied to CSS variables, so every page follows them.
  */
+import { WEB_THEMES, WebThemePreset } from './webThemes';
+
 export const THEME_KEY = 'caffely-web-theme';
 export type WebTheme = { themeColor?: string; webBackground?: string };
 
 /**
  * Self-contained so the exact same code can run inline in <head> before the first paint
  * (no flash of the old colours) and from React after loading the settings.
+ * A background from the ready-made list (lib/webThemes.ts) uses that theme's text, heading,
+ * icon and photo-overlay colours; any other colour gets them worked out from its brightness.
  */
-function applyWebTheme(t: WebTheme) {
+function applyWebTheme(t: WebTheme, presets: WebThemePreset[]) {
   var HEX = /^#[0-9a-fA-F]{6}$/;
   var rgb = function (h: string) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); };
   var hex = function (c: number[]) {
@@ -33,15 +37,23 @@ function applyWebTheme(t: WebTheme) {
     // The exact colour is used. On a light colour the text there turns dark (--on-bg*),
     // on a dark colour it stays white.
     var bg = t.webBackground.toUpperCase();
-    var light = lum(bg) > 0.2;
+    var p: WebThemePreset | null = null;
+    for (var k = 0; k < presets.length; k++) if (presets[k].background.toUpperCase() === bg) p = presets[k];
+    // "light" = dark text on the background
+    var light = p ? lum(p.text) < 0.2 : lum(bg) > 0.2;
     var ink = bg; // headings on white pages: a dark shade of the background colour
     for (var i = 0; i < 14 && lum(ink) > 0.06; i++) ink = mix(ink, -0.15);
+    var c900 = mix(bg, light ? -0.1 : -0.32);
+    var text = p ? p.text : light ? '#1d1d1b' : '#ffffff';
     s.setProperty('--green-800', bg);
-    s.setProperty('--green-900', mix(bg, light ? -0.1 : -0.32));
+    s.setProperty('--green-900', c900);
     s.setProperty('--green-700', mix(bg, light ? 0.14 : 0.16));
     s.setProperty('--bg-ink', ink);
-    s.setProperty('--on-bg', light ? '#1d1d1b' : '#ffffff');
-    s.setProperty('--on-bg-soft', light ? 'rgba(29, 29, 27, 0.78)' : 'rgba(255, 255, 255, 0.86)');
+    s.setProperty('--on-bg', text);
+    s.setProperty('--on-bg-soft', p ? p.secondaryText : light ? 'rgba(29, 29, 27, 0.78)' : 'rgba(255, 255, 255, 0.86)');
+    s.setProperty('--on-bg-heading', p ? p.heading : text);
+    s.setProperty('--on-bg-icon', p ? p.icon : text);
+    s.setProperty('--bg-overlay', p ? p.imageOverlay : 'rgba(' + rgb(c900).join(', ') + ', 0.15)');
     s.setProperty('--on-bg-veil', light ? 'rgba(0, 0, 0, 0.07)' : 'rgba(255, 255, 255, 0.1)');
     s.setProperty('--on-bg-danger', light ? '#b42318' : '#ffb4b4');
     var meta = document.querySelector('meta[name="theme-color"]');
@@ -50,8 +62,8 @@ function applyWebTheme(t: WebTheme) {
 }
 
 export function applyTheme(t: WebTheme) {
-  applyWebTheme(t);
+  applyWebTheme(t, WEB_THEMES);
 }
 
 /** Inline <head> script: re-applies the last saved colours before the page paints. */
-export const THEME_BOOT_SCRIPT = `(function(){try{var t=JSON.parse(localStorage.getItem('${THEME_KEY}')||'null');if(t)(${applyWebTheme.toString()})(t);}catch(e){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var t=JSON.parse(localStorage.getItem('${THEME_KEY}')||'null');if(t)(${applyWebTheme.toString()})(t,${JSON.stringify(WEB_THEMES)});}catch(e){}})();`;

@@ -110,6 +110,7 @@ appApi.post(
       qty: items.reduce((s, i) => s + i.qty, 0),
       total,
       status: 'Pending',
+      statusHistory: [{ status: 'Pending', at: new Date() }],
       mode: b.mode === 'pickup' ? 'Pick up' : 'Delivery',
       placedAt: new Date(),
       source: 'app',
@@ -136,7 +137,11 @@ appApi.post(
   asyncRoute(async (req, res) => {
     const { status } = req.body || {};
     if (!['Cancelled', 'Delivered'].includes(status)) throw new HttpError(400, 'status must be Cancelled or Delivered');
-    const order = await Order.findOneAndUpdate({ appOrderId: str(req.params.appOrderId, 60) }, { status }, { new: true });
+    const order = await Order.findOneAndUpdate(
+      { appOrderId: str(req.params.appOrderId, 60) },
+      { status, $push: { statusHistory: { status, at: new Date() } } },
+      { new: true },
+    );
     if (!order) throw new HttpError(404, 'Order not found');
     res.json({ orderNo: order.orderNo, status: order.status });
   }),

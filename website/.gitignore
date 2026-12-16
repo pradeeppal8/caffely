@@ -6,3 +6,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# Admin panel build (admin → npm run build:web); Vercel builds it on every deploy.
+public/admin/

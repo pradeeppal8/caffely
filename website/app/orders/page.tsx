@@ -5,11 +5,10 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { PackageSearch, RefreshCw } from 'lucide-react';
 import { api, Order } from '@/lib/api';
-import { inr, orderDate } from '@/lib/format';
+import { inr } from '@/lib/format';
 import { guestOrders, useAuth } from '@/lib/store';
 import { StatusPill } from '@/components/ui';
-
-const TRACK = ['Pending', 'Processing', 'Delivered'] as const;
+import TrackOrder from '@/components/TrackOrder';
 
 /** Logged in → the account's orders. Guest → orders placed from this browser. */
 async function loadOrders(loggedIn: boolean): Promise<Order[]> {
@@ -28,6 +27,7 @@ function OrdersInner() {
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<string | null>(params.get('no'));
   const [tick, setTick] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     if (!ready) return;
@@ -39,21 +39,33 @@ function OrdersInner() {
         setOrders(list);
         setSelected(s => s ?? list[0]?.orderNo ?? null);
       })
-      .catch(e => alive && setError(e.message));
+      .catch(e => alive && setError(e.message))
+      .finally(() => alive && setRefreshing(false));
     return () => {
       alive = false;
     };
   }, [ready, user, tick]);
 
   const order = orders?.find(o => o.orderNo === selected) ?? null;
-  const stepIndex = order ? TRACK.indexOf(order.status as (typeof TRACK)[number]) : -1;
+  const refresh = () => {
+    setRefreshing(true);
+    setTick(t => t + 1);
+  };
+
+  // Live tracking: check again every 30 s while the selected order is still on its way.
+  const active = !!order && !['Delivered', 'Cancelled'].includes(order.status);
+  useEffect(() => {
+    if (!active) return;
+    const id = setInterval(() => setTick(t => t + 1), 30000);
+    return () => clearInterval(id);
+  }, [active]);
 
   return (
     <section className="section">
       <div className="container">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 22, flexWrap: 'wrap' }}>
           <h1 style={{ fontSize: 'clamp(28px, 4vw, 40px)', flex: 1 }}>My Orders</h1>
-          <button className="btn ghost sm" onClick={() => setTick(t => t + 1)}><RefreshCw size={15} /> Refresh</button>
+          <button className="btn ghost sm" onClick={refresh} disabled={refreshing}><RefreshCw size={15} className={refreshing ? 'spin' : ''} /> Refresh</button>
           {!user && ready ? <Link href="/login?next=/orders" className="btn sm">Log in</Link> : null}
         </div>
         {error ? (
@@ -71,7 +83,7 @@ function OrdersInner() {
             <Link href="/menu" className="btn">Order now</Link>
           </div>
         ) : (
-          <div className="split">
+          <div className="split track-split">
             <div className="panel">
               {orders.map(o => (
                 <button key={o.orderNo} className={`order-row ${o.orderNo === selected ? 'on' : ''}`} onClick={() => setSelected(o.orderNo)}>
@@ -81,33 +93,7 @@ function OrdersInner() {
                 </button>
               ))}
             </div>
-            {order ? (
-              <div className="panel">
-                <h3>Order Details</h3>
-                <p style={{ margin: '0 0 4px' }}><b>Order {order.orderNo}</b></p>
-                <p className="muted" style={{ margin: '0 0 4px' }}>Date: {orderDate(order.placedAt)}</p>
-                <p style={{ margin: '0 0 12px' }}>Status: <StatusPill status={order.status} /></p>
-                {order.status === 'Cancelled' ? (
-                  <p className="error-text">This order was cancelled.</p>
-                ) : (
-                  <div className="timeline" aria-label="Order progress">
-                    {TRACK.map((s, i) => (
-                      <div key={s} className={`step ${i <= stepIndex ? 'done' : ''}`}><div className="dot" />{s === 'Pending' ? 'Placed' : s === 'Processing' ? 'Preparing' : 'Delivered'}</div>
-                    ))}
-                  </div>
-                )}
-                <div style={{ borderTop: '1px solid var(--border)', marginTop: 14, paddingTop: 10 }}>
-                  {order.items.map((i, k) => (
-                    <div key={k} className="sum-row" style={{ color: 'var(--text)' }}><span>{i.name} × {i.qty}</span><span>{inr(i.price * i.qty)}</span></div>
-                  ))}
-                  <div className="sum-row total"><span>Total</span><span>{inr(order.total)}</span></div>
-                </div>
-                <p className="muted" style={{ fontSize: 'var(--fs-sm)' }}>
-                  {order.mode === 'Delivery' ? `Deliver to: ${order.deliveryAddress}` : 'Pick up at shop'}<br />Payment: {order.payment || '—'}
-                </p>
-                <button className="btn block" onClick={() => setTick(t => t + 1)}>Track Order</button>
-              </div>
-            ) : null}
+            {order ? <TrackOrder order={order} onRefresh={refresh} refreshing={refreshing} /> : null}
           </div>
         )}
       </div>

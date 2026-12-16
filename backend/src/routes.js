@@ -6,6 +6,7 @@ import {
   DEFAULT_WEB_BACKGROUND,
   Order,
   ORDER_STATUSES,
+  OPEN_STATUSES,
   Product,
   Review,
   Setting,
@@ -176,7 +177,7 @@ api.get(
     // `latest` lets the admin panel notice new orders (it polls this endpoint).
     res.json({
       counts,
-      open: counts.Pending + counts.Processing,
+      open: counts.Pending + counts.Processing + counts['Out for Delivery'],
       latest: latest && {
         id: latest.id,
         orderNo: latest.orderNo,
@@ -194,7 +195,9 @@ api.patch(
     assertId(req.params.id);
     const { status } = req.body || {};
     if (!ORDER_STATUSES.includes(status)) throw new HttpError(400, `status must be one of ${ORDER_STATUSES.join(', ')}`);
-    const order = await populateOrder(Order.findByIdAndUpdate(req.params.id, { status }, { new: true }));
+    const order = await populateOrder(
+      Order.findByIdAndUpdate(req.params.id, { status, $push: { statusHistory: { status, at: new Date() } } }, { new: true }),
+    );
     if (!order) throw new HttpError(404, 'Order not found');
     res.json(order);
   }),
@@ -325,7 +328,7 @@ api.get(
       Customer.aggregate(bucket('joinedAt')),
       Order.aggregate(bucket('placedAt', notCancelled, 'total')),
       Review.aggregate(bucket('postedAt')),
-      Order.countDocuments({ status: { $in: ['Pending', 'Processing'] } }),
+      Order.countDocuments({ status: { $in: OPEN_STATUSES } }),
     ]);
 
     // Daily sales with zero-filled gaps, oldest first.

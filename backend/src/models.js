@@ -13,7 +13,9 @@ const toJSON = {
 };
 const opts = { timestamps: true, toJSON };
 
-export const ORDER_STATUSES = ['Pending', 'Processing', 'Delivered', 'Cancelled'];
+export const ORDER_STATUSES = ['Pending', 'Processing', 'Out for Delivery', 'Delivered', 'Cancelled'];
+/** Statuses that still need work (counted as "open" orders). */
+export const OPEN_STATUSES = ['Pending', 'Processing', 'Out for Delivery'];
 
 const adminSchema = new Schema(
   {
@@ -100,6 +102,8 @@ const orderSchema = new Schema(
     ],
     deliveryAddress: { type: String, default: '' },
     payment: { type: String, default: '' },
+    // When each status was reached (order tracking on the website).
+    statusHistory: [{ _id: false, status: String, at: Date }],
   },
   opts,
 );

@@ -3,7 +3,7 @@
  * every page reads from here, so it's the single place to swap.
  */
 
-export type OrderStatus = 'Delivered' | 'Processing' | 'Pending' | 'Cancelled';
+export type OrderStatus = 'Delivered' | 'Processing' | 'Out for Delivery' | 'Pending' | 'Cancelled';
 
 export type Product = {
   id: string;

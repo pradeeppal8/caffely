@@ -3,8 +3,8 @@
  */
 import { http } from './client';
 
-export type OrderStatus = 'Pending' | 'Processing' | 'Delivered' | 'Cancelled';
-export const ORDER_STATUSES: OrderStatus[] = ['Pending', 'Processing', 'Delivered', 'Cancelled'];
+export type OrderStatus = 'Pending' | 'Processing' | 'Out for Delivery' | 'Delivered' | 'Cancelled';
+export const ORDER_STATUSES: OrderStatus[] = ['Pending', 'Processing', 'Out for Delivery', 'Delivered', 'Cancelled'];
 
 export type AdminUser = { id: string; name: string; email: string; role: string };
 

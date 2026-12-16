@@ -8,6 +8,9 @@
   --on-bg-soft: rgba(255, 255, 255, 0.86);
   --on-bg-veil: rgba(255, 255, 255, 0.1); /* hover / chip fill on the background */
   --on-bg-danger: #ffb4b4;
+  --on-bg-heading: #ffffff; /* big headings on the background */
+  --on-bg-icon: #ffffff; /* icons on the background */
+  --bg-overlay: rgba(8, 42, 32, 0.15); /* tint over the photos behind those sections */
   --bg-ink: #0c3a2c; /* background colour as a heading colour on white (always dark enough) */
   --brand: #1f9d55;
   --brand-600: #188448;
@@ -499,7 +502,7 @@ h3 {
     90deg,
     color-mix(in srgb, var(--green-900) 95%, transparent) 0%,
     color-mix(in srgb, var(--green-900) 75%, transparent) 42%,
-    color-mix(in srgb, var(--green-900) 10%, transparent) 100%
+    var(--bg-overlay) 100%
   );
 }
 .hero .container {
@@ -1018,6 +1021,10 @@ h3 {
 .status.Processing {
   background: #e8eefc;
   color: var(--info);
+}
+.status.Out-for-Delivery {
+  background: color-mix(in srgb, var(--brand) 14%, #fff);
+  color: color-mix(in srgb, var(--brand) 70%, #000);
 }
 .status.Pending {
   background: #fff3dc;
@@ -1670,7 +1677,7 @@ h3 {
     90deg,
     color-mix(in srgb, var(--green-900) 90%, transparent) 0%,
     color-mix(in srgb, var(--green-900) 60%, transparent) 45%,
-    color-mix(in srgb, var(--green-900) 15%, transparent) 100%
+    var(--bg-overlay) 100%
   );
 }
 .bean-hero .container {
@@ -1860,7 +1867,7 @@ h3 {
     90deg,
     color-mix(in srgb, var(--green-900) 92%, transparent) 0%,
     color-mix(in srgb, var(--green-800) 78%, transparent) 55%,
-    color-mix(in srgb, var(--green-800) 45%, transparent) 100%
+    var(--bg-overlay) 100%
   );
 }
 .morning-inner {
@@ -2039,7 +2046,8 @@ h3 {
   content: '';
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--green-800) 80%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--green-800) 55%, transparent), color-mix(in srgb, var(--green-800) 55%, transparent)),
+    var(--bg-overlay);
 }
 .subscribe .container {
   position: relative;
@@ -2454,5 +2462,459 @@ h3 {
   }
   .cookie-actions .cookie-btn.outline {
     flex-basis: 100%;
+  }
+}
+
+/* Website theme preset (admin → Settings → Website Background Color, lib/webThemes.ts):
+   headings and icons that sit on the background colour. */
+.hero h1,
+.bean-hero h1,
+.morning h2,
+.subscribe h2,
+.footer h4,
+.newsletter h3,
+.auth-side h1,
+.booking > .container > div > h1 {
+  color: var(--on-bg-heading);
+}
+.icon-link,
+.footer .footer-social a {
+  color: var(--on-bg-icon);
+}
+/* Header over the home photo: a soft band of the background colour keeps the menu readable
+   on every theme (light themes have dark text, which needs the lighter band behind it). */
+.header.over-hero {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--green-800) 75%, transparent), transparent);
+}
+
+/* ───────── Track Order (components/TrackOrder.tsx) — theme colours ───────── */
+.split.track-split {
+  grid-template-columns: minmax(240px, 0.75fr) 1.6fr;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+.track {
+  background: color-mix(in srgb, var(--green-800) 4%, #faf8f5);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.track-bar {
+  background: var(--green-800);
+  color: var(--on-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 18px 64px;
+}
+.track-bar h2 {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  color: var(--on-bg-heading);
+}
+.track-help {
+  position: absolute;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--on-bg-veil);
+  color: var(--on-bg-icon);
+}
+.track-body {
+  padding: clamp(12px, 2vw, 18px);
+  display: grid;
+  gap: 14px;
+}
+.track-card {
+  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--green-800) 10%, #eee);
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 20px);
+  min-width: 0;
+}
+.track-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.track-ico {
+  flex-shrink: 0;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--brand) 16%, #fff);
+  color: color-mix(in srgb, var(--brand) 55%, #000);
+}
+.track-head-text {
+  flex: 1;
+  min-width: 0;
+}
+.track-head h3 {
+  margin: 0 0 4px;
+  font-size: var(--fs-xl);
+  overflow-wrap: anywhere;
+}
+.track-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.track-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--green-800) 10%, #fff6e8);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.track-pill i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.track-pill.bad i {
+  background: var(--bad);
+}
+/* Timeline on the left, illustration on the right */
+.track-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 36%);
+  align-items: center;
+  gap: 12px;
+}
+.track-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  z-index: 1;
+}
+.track-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px 10px 0;
+  min-height: 70px;
+}
+/* connector line between the dots */
+.track-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 21px;
+  top: 50%;
+  height: 100%;
+  width: 3px;
+  background: #c9c4bd;
+  z-index: -1;
+}
+.track-step.done:not(:last-child)::after {
+  background: var(--brand);
+}
+.track-dot {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 2.5px solid #a9a39b;
+  color: var(--bg-ink);
+}
+.track-step.done .track-dot,
+.track-step.finished .track-dot {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+}
+.track-step.current .track-dot {
+  width: 56px;
+  height: 56px;
+  margin-left: -6px;
+  margin-right: -6px;
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+.track-step.current:not(.finished) {
+  background: linear-gradient(90deg, transparent 0 28px, color-mix(in srgb, var(--brand) 14%, #fff) 28px);
+  border-radius: 0 16px 16px 0;
+}
+.track-step-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.track-step-text b {
+  font-size: var(--fs-lg);
+}
+.track-step-text span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.track-step.todo .track-step-text b {
+  color: color-mix(in srgb, var(--text) 85%, #fff);
+}
+.track-now {
+  font-style: normal;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--brand) 70%, #000);
+  white-space: nowrap;
+}
+.track-cancelled {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+.track-cancelled p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+.track-dot.bad {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
+}
+/* Illustration: top-right of the timeline card */
+.track-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.2;
+  pointer-events: none;
+}
+.track-art-blob {
+  position: absolute;
+  inset: 10% 0 0 12%;
+  border-radius: 46% 54% 40% 60% / 55% 45% 55% 45%;
+  background: color-mix(in srgb, var(--green-800) 9%, #fff);
+}
+.track-art-truck {
+  position: absolute;
+  right: 4%;
+  bottom: 6%;
+  width: 62%;
+  height: auto;
+  color: var(--green-800);
+}
+.track-art-box {
+  position: absolute;
+  left: 24%;
+  bottom: 8%;
+  width: 30%;
+  height: auto;
+  color: color-mix(in srgb, var(--green-800) 55%, #c89b62);
+}
+.track-art-pin {
+  position: absolute;
+  left: 18%;
+  top: 6%;
+  width: 16%;
+  height: auto;
+  color: var(--brand);
+}
+.track-items {
+  display: grid;
+  gap: 14px;
+}
+.track-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.track-item img {
+  width: 88px;
+  height: 88px;
+  border-radius: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--cream);
+}
+.track-item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.track-item-text b {
+  font-size: var(--fs-lg);
+}
+.track-item-text span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.track-item-text strong {
+  font-size: var(--fs-xl);
+}
+.track-soft-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--green-800) 12%, #fff4e6);
+  color: var(--bg-ink);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.track-soft-btn:hover {
+  background: color-mix(in srgb, var(--green-800) 20%, #fff4e6);
+}
+.track-total {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px dashed var(--border);
+  padding-top: 12px;
+  color: var(--muted);
+}
+.track-total b {
+  color: var(--text);
+  font-size: var(--fs-lg);
+}
+.track-address {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.track-address-pin {
+  flex-shrink: 0;
+  color: var(--green-800);
+}
+.track-address-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 16px;
+  border-right: 1px solid var(--border);
+}
+.track-address-text b {
+  font-size: var(--fs-lg);
+}
+.track-address-text span {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.track-contact {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--bg-ink);
+  white-space: nowrap;
+}
+.track-contact svg {
+  color: var(--green-800);
+}
+.track-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.track-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--green-800);
+  background: var(--green-800);
+  color: var(--on-bg);
+  font-weight: 600;
+  font-size: var(--fs-md);
+}
+.track-btn.outline {
+  background: #fff;
+  color: var(--bg-ink);
+}
+.track-btn:disabled {
+  opacity: 0.7;
+}
+@media (max-width: 860px) {
+  .split.track-split {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .track {
+    margin: 0 -8px;
+    border-radius: 18px;
+  }
+  .track-progress {
+    grid-template-columns: 1fr;
+  }
+  .track-art {
+    display: none;
+  }
+  /* Phones: text gets the full row next to its icon; pill / buttons drop below. */
+  .track-head,
+  .track-item,
+  .track-address {
+    flex-wrap: wrap;
+    gap: 12px 14px;
+  }
+  .track-head-text {
+    flex: 1 1 calc(100% - 70px);
+  }
+  .track-item-text {
+    flex: 1 1 calc(100% - 90px);
+  }
+  .track-address-text {
+    flex: 1 1 calc(100% - 56px);
+  }
+  .track-actions .track-btn {
+    padding: 12px 8px;
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+  .track-ico {
+    width: 54px;
+    height: 54px;
+  }
+  .track-pill {
+    margin-left: 70px;
+  }
+  .track-item img {
+    width: 72px;
+    height: 72px;
+  }
+  .track-soft-btn {
+    margin-left: 88px;
+  }
+  .track-address-text {
+    border-right: 0;
+    padding-right: 0;
+  }
+  .track-contact {
+    margin-left: 56px;
   }
 }

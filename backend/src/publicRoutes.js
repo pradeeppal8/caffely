@@ -168,6 +168,8 @@ const orderView = o => ({
   orderNo: o.orderNo,
   status: o.status,
   placedAt: o.placedAt,
+  statusHistory: (o.statusHistory || []).map(h => ({ status: h.status, at: h.at })),
+  customer: o.customer?.name ? { name: o.customer.name, phone: o.customer.phone || '' } : null,
   mode: o.mode,
   total: o.total,
   payment: o.payment,
@@ -176,6 +178,7 @@ const orderView = o => ({
     name: i.name,
     qty: i.qty,
     price: i.price,
+    image: i.product?.image || '',
   })),
 });
 
@@ -238,6 +241,7 @@ publicApi.post(
       qty: items.reduce((s, i) => s + i.qty, 0),
       total,
       status: 'Pending',
+      statusHistory: [{ status: 'Pending', at: new Date() }],
       mode,
       placedAt: new Date(),
       source: 'web',
@@ -246,6 +250,7 @@ publicApi.post(
       payment,
     });
     await Promise.all(items.map(i => Product.updateOne({ _id: i.product }, { $inc: { sold: i.qty } })));
+    await order.populate([{ path: 'items.product', select: 'image' }, { path: 'customer', select: 'name phone' }]);
     console.log(`[web] new order ${order.orderNo} from ${email} (₹${total})`);
     res.status(201).json({ order: orderView(order), email });
   }),
@@ -256,7 +261,12 @@ publicApi.get(
   '/orders',
   requireCustomer,
   asyncRoute(async (req, res) => {
-    const orders = await Order.find({ customer: req.customerId }).sort({ placedAt: -1 }).limit(50).populate('product', 'name');
+    const orders = await Order.find({ customer: req.customerId })
+      .sort({ placedAt: -1 })
+      .limit(50)
+      .populate('product', 'name')
+      .populate('items.product', 'image')
+      .populate('customer', 'name phone');
     res.json({ items: orders.map(orderView) });
   }),
 );
@@ -266,7 +276,10 @@ publicApi.get(
   '/orders/:orderNo',
   asyncRoute(async (req, res) => {
     const no = str(req.params.orderNo, 20).replace(/^#?/, '#');
-    const order = await Order.findOne({ orderNo: no }).populate('customer', 'email').populate('product', 'name');
+    const order = await Order.findOne({ orderNo: no })
+      .populate('customer', 'email name phone')
+      .populate('product', 'name')
+      .populate('items.product', 'image');
     const email = str(req.query.email, 120).toLowerCase();
     const owner =
       order && ((req.customerId && String(order.customer?._id) === req.customerId) || (email && order.customer?.email === email));

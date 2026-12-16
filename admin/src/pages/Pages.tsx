@@ -12,7 +12,7 @@ import { inr, longDate } from '../format';
 import { ThemePref, useChartColors, useTheme } from '../theme';
 import { useAuth } from '../auth';
 import { LoadState, PageHead, Stars, StatusBadge, Switch, toast, toneOf } from '../components/ui';
-import ColorPicker from '../components/ColorPicker';
+import ColorPicker, { THEME_COLORS } from '../components/ColorPicker';
 
 /* ───────── Categories (API) ───────── */
 export function Categories() {
@@ -371,17 +371,14 @@ function ThemeColorRow() {
   );
 }
 
-/** Colours offered for the website background (3 rows × 4); any other colour can still be typed. */
-const BACKGROUND_SWATCHES = [
-  '#5C3028', '#8F6779', '#5A322A', '#094542',
-  '#DEA785', '#6F2451', '#05250B', '#562F54',
-  '#015A84', '#28694B', '#9D6777', '#542C3C',
-];
-
 /**
- * Website background (header, hero, footer…): saved on the server, applied by the website.
- * The website uses the exact colour and switches its text to dark on light colours.
+ * Website background colours = the ready-made website themes (THEME_COLORS). Each one also sets
+ * the website's text, heading, icon and photo-overlay colours (website/lib/webThemes.ts).
+ * Any other colour can still be typed; the website then works those colours out itself.
  */
+const BACKGROUND_SWATCHES = THEME_COLORS.map(t => t.background);
+
+/** Website background (header, hero, footer…): saved on the server, applied by the website. */
 function WebBackgroundRow() {
   const { data, loading, error, reload, setData } = useApi(() => api.settings(), []);
   const [saving, setSaving] = useState(false);
@@ -403,7 +400,7 @@ function WebBackgroundRow() {
     <div className="setting-row" style={{ borderTop: '1px solid var(--border)' }}>
       <div className="label">
         Website Background Color <span style={{ color: 'var(--bad)' }}>*</span>
-        <small>Header, banner, footer and menu of the website. Shown exactly as picked — on a light colour the text there turns dark automatically.</small>
+        <small>Header, banner, footer and menu of the website. Each colour comes with matching text, heading, icon and photo colours.</small>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         {loading && !data ? (
