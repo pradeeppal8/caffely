@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "npm --prefix ../admin ci --include=dev && npm --prefix ../admin run build:web && next build",
+  "buildCommand": "npm --prefix ../admin ci --include=dev && VITE_API_BASE_URL=/api npm --prefix ../admin run build:web && next build",
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ../admin"
 }
