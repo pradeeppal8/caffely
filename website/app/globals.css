@@ -2918,3 +2918,19 @@ h3 {
     margin-left: 56px;
   }
 }
+
+/* Menu: "Showing 12 of 61" + Show More (adds 4 at a time) */
+.show-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(24px, 3vw, 36px);
+}
+.show-more p {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.show-more .btn {
+  min-width: 180px;
+}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Alert, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -7,15 +7,49 @@ import CoffeeLogo from '../../components/auth/CoffeeLogo';
 import PillButton from '../../components/auth/PillButton';
 import { AppleIcon, FacebookIcon, GoogleIcon, TwitterIcon } from '../../components/auth/BrandIcons';
 import { APP_NAME, useAppTheme } from '../../context/ThemeContext';
+import { useApp } from '../../context/AppContext';
+import { pickGoogleAccount } from '../../services/googleAccount';
 import type { RootStackParamList } from '../../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AuthWelcome'>;
 
 export default function AuthWelcomeScreen({ navigation }: Props) {
   const { colors, isDark, toggle } = useAppTheme();
+  const { signIn, updateProfile } = useApp();
+  const [busy, setBusy] = useState(false);
+
+  /** Google: the phone's account chooser → signed in with that email → Home. */
+  const continueWithGoogle = async () => {
+    if (busy) {
+      return;
+    }
+    setBusy(true);
+    try {
+      const email = await pickGoogleAccount();
+      if (!email) {
+        return; // closed the chooser
+      }
+      // Name from the email until the user edits the profile: pradeep.pal@gmail.com → Pradeep Pal
+      const parts = email.split('@')[0].split(/[._-]+/).filter(Boolean);
+      const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+      signIn({ email });
+      updateProfile({
+        firstName: cap(parts[0] ?? 'Coffee'),
+        lastName: parts.slice(1).map(cap).join(' '),
+        nickname: cap(parts[0] ?? 'Coffee'),
+      });
+      navigation.reset({ index: 0, routes: [{ name: 'CoffeeMain' }] });
+    } catch (e) {
+      Alert.alert('Continue with Google', (e as Error).message || 'Could not open your Google accounts.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const social = (provider: string) =>
-    Alert.alert(`Continue with ${provider}`, `${provider} sign-in is not connected yet.`);
+    provider === 'Google'
+      ? continueWithGoogle()
+      : Alert.alert(`Continue with ${provider}`, `${provider} sign-in is not connected yet.`);
 
   const providers = [
     { name: 'Google', icon: <GoogleIcon /> },

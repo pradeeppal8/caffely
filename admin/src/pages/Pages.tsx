@@ -419,6 +419,53 @@ function WebBackgroundRow() {
   );
 }
 
+/**
+ * Mobile app background (screens, cards, sheets): same ready-made themes as the website — each
+ * also sets the app's text colours. "Default" = the app's own light / dark colours.
+ */
+function AppBackgroundRow() {
+  const { data, loading, error, reload, setData } = useApi(() => api.settings(), []);
+  const [saving, setSaving] = useState(false);
+  const color = data?.appBackground ?? '';
+
+  const save = async (hex: string) => {
+    setSaving(true);
+    try {
+      setData(await api.saveSettings({ appBackground: hex }));
+      toast(hex ? 'App background saved successfully!' : 'App background set back to default!');
+    } catch (e) {
+      toast(errorMessage(e), 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="setting-row" style={{ borderTop: '1px solid var(--border)' }}>
+      <div className="label">
+        Mobile App Background Color <span style={{ color: 'var(--bad)' }}>*</span>
+        <small>Background of the Caffely mobile app screens. Each colour comes with matching text colours. Default = the app's own light / dark look.</small>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+        {loading && !data ? (
+          <span className="muted"><span className="spinner" /> Loading…</span>
+        ) : error ? (
+          <span style={{ color: 'var(--bad)' }}>{error} <button className="btn ghost" onClick={reload}>Retry</button></span>
+        ) : (
+          <>
+            <ColorPicker value={color || '#181A20'} onChange={save} disabled={saving} label="Mobile app background colour" swatches={BACKGROUND_SWATCHES} />
+            <code className="muted">{color || 'Default'}</code>
+            {color ? (
+              <button className="btn ghost" onClick={() => save('')} disabled={saving}>Use default</button>
+            ) : null}
+            {saving ? <span className="muted"><span className="spinner" />Saving…</span> : null}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 const THEMES: { key: ThemePref; label: string; Icon: typeof Sun; bg: string }[] = [
   { key: 'light', label: 'Light', Icon: Sun, bg: '#F5F6FA' },
   { key: 'dark', label: 'Dark', Icon: Moon, bg: '#0B1411' },
@@ -443,6 +490,7 @@ export function Settings() {
           ))}
         </div>
         <ThemeColorRow />
+        <AppBackgroundRow />
         <WebBackgroundRow />
       </div>
       <form className="card card-pad" onSubmit={e => { e.preventDefault(); toast('Data saved successfully!'); }}>

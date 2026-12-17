@@ -10,7 +10,8 @@
     "start": "node src/server.js",
     "seed": "node src/seed.js --reset",
     "db:stop": "node src/dbStop.js",
-    "db:copy": "node src/dbCopy.js"
+    "db:copy": "node src/dbCopy.js",
+    "products:add": "node src/addProducts.js"
   },
   "engines": {
     "node": ">=18"

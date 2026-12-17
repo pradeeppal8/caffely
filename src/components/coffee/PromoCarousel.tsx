@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
-  Image,
   NativeScrollEvent,
   NativeSyntheticEvent,
   StyleSheet,
@@ -13,7 +12,14 @@ import Svg, { Path } from 'react-native-svg';
 import { useAppTheme } from '../../context/ThemeContext';
 import type { Promo } from '../../data/coffee';
 
-const HAND_CUP = require('../../assets/images/banner_cup_hand.png');
+import ThemedImage, { ThemedSource } from '../ThemedImage';
+
+/** Hand holding the branded cup — its logo takes the theme colour. */
+const HAND_CUP: ThemedSource = {
+  source: require('../../assets/images/banner_cup_hand.png'),
+  tint: require('../../assets/images/banner_cup_hand_tint.png'),
+  shade: require('../../assets/images/banner_cup_hand_shade.png'),
+};
 
 const BANNER_H = 172;
 const AUTO_MS = 4000;
@@ -42,7 +48,7 @@ function PromoBanner({ promo, width }: { promo: Promo; width: number }) {
 
       {/* hand holding the branded cup, cropped by the banner's bottom edge */}
       <View style={styles.cupSpace} />
-      <Image source={HAND_CUP} style={styles.handCup} resizeMode="contain" accessibilityIgnoresInvertColors />
+      <ThemedImage image={HAND_CUP} color={colors.primary} style={styles.handCup} />
     </View>
   );
 }

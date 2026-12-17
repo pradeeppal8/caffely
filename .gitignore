@@ -81,3 +81,6 @@ android/keystore.properties
 admin/dist/
 admin/.env
 *.tsbuildinfo
+
+# Built APKs (too big for GitHub)
+*.apk

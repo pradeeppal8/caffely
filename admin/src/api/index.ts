@@ -70,6 +70,8 @@ export type AppSettings = {
   themeColor: string;
   /** Website header, hero, footer background. */
   webBackground: string;
+  /** Mobile app background (screens, cards); '' = the app's own light / dark colours. */
+  appBackground: string;
 };
 
 export type Booking = {

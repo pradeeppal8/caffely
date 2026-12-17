@@ -232,19 +232,24 @@ export async function getSettings() {
   return {
     themeColor: s?.themeColor || DEFAULT_THEME_COLOR, // accent: app + website buttons/highlights
     webBackground: s?.webBackground || DEFAULT_WEB_BACKGROUND, // website header / hero / footer
+    appBackground: s?.appBackground || '', // mobile app screens ('' = app default light / dark)
   };
 }
 
 api.get('/settings', asyncRoute(async (_req, res) => res.json(await getSettings())));
 
-/** PUT /api/settings — send any of { themeColor, webBackground } (#RRGGBB). */
+/** PUT /api/settings — send any of { themeColor, webBackground, appBackground } (#RRGGBB; appBackground '' = default). */
 api.put(
   '/settings',
   asyncRoute(async (req, res) => {
     const update = {};
-    for (const key of ['themeColor', 'webBackground']) {
+    for (const key of ['themeColor', 'webBackground', 'appBackground']) {
       if (req.body?.[key] === undefined) continue;
       const color = String(req.body[key]).trim();
+      if (key === 'appBackground' && color === '') {
+        update[key] = '';
+        continue;
+      }
       if (!/^#[0-9a-fA-F]{6}$/.test(color)) throw new HttpError(400, `${key} must look like #145C3E`);
       update[key] = color.toUpperCase();
     }

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, StatusBar, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -17,26 +17,36 @@ export default function SplashScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const fade = useRef(new Animated.Value(0)).current;
 
-  const { inviteCode } = useApp();
+  const { inviteCode, signedIn, ready } = useApp();
   const inviteRef = useRef(inviteCode);
   inviteRef.current = inviteCode;
+  const [timeUp, setTimeUp] = useState(false);
 
   useEffect(() => {
     Animated.timing(fade, { toValue: 1, duration: 600, useNativeDriver: true }).start();
-    const t = setTimeout(() => {
-      const code = inviteRef.current;
-      if (code) {
-        // Opened from a friend's referral QR: go straight to Sign Up with the code filled in.
-        navigation.reset({
-          index: 1,
-          routes: [{ name: 'AuthWelcome' }, { name: 'SignUp', params: { referral: code } }],
-        });
-      } else {
-        navigation.replace('Onboarding');
-      }
-    }, SPLASH_MS);
+    const t = setTimeout(() => setTimeUp(true), SPLASH_MS);
     return () => clearTimeout(t);
-  }, [fade, navigation]);
+  }, [fade]);
+
+  // After the splash time, once the saved session has been read: signed in → Home,
+  // otherwise the onboarding / sign-up flow.
+  useEffect(() => {
+    if (!timeUp || !ready) {
+      return;
+    }
+    const code = inviteRef.current;
+    if (signedIn) {
+      navigation.reset({ index: 0, routes: [{ name: 'CoffeeMain' }] });
+    } else if (code) {
+      // Opened from a friend's referral QR: go straight to Sign Up with the code filled in.
+      navigation.reset({
+        index: 1,
+        routes: [{ name: 'AuthWelcome' }, { name: 'SignUp', params: { referral: code } }],
+      });
+    } else {
+      navigation.replace('Onboarding');
+    }
+  }, [timeUp, ready, signedIn, navigation]);
 
   const scale = fade.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] });
 

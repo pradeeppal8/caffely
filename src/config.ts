@@ -13,16 +13,23 @@ const RELEASE_SERVER_URL = 'http://192.168.1.9:3000';
 export const SERVER_URL = __DEV__ ? DEV_SERVER_URL : RELEASE_SERVER_URL;
 
 /**
- * Public address other phones can open (QR codes / shared links point here).
- * Must not be localhost. Replace with your real domain (https) when the server is hosted.
+ * Public website (the referral QR code and shared links open it): the live Caffely website.
  */
-export const PUBLIC_WEB_URL = RELEASE_SERVER_URL;
+export const PUBLIC_WEB_URL = 'https://caffely.vercel.app';
 
 /**
- * Caffely REST API (see /backend) — orders placed in the app are sent here and show up in the
- * admin panel. USB / emulator: `adb reverse tcp:5000 tcp:5000`. Release APK: PC's Wi-Fi IP.
+ * Caffely REST API (see /backend). The app reads its theme colour from here and sends its
+ * orders here, so they follow / show up in the admin panel.
+ *
+ * - Live (default): https://caffely-api.vercel.app — the admin at https://caffely.vercel.app/admin.
+ *   Works on any network (Wi-Fi or mobile data).
+ * - Local: set USE_LOCAL_API = true to use the backend on this PC in debug builds
+ *   (USB / emulator: `adb reverse tcp:5000 tcp:5000`) — then the local admin (localhost:5180) applies.
  */
-export const API_URL = __DEV__ ? 'http://localhost:5000/api' : 'http://192.168.1.9:5000/api';
+const LIVE_API_URL = 'https://caffely-api.vercel.app/api';
+const LOCAL_API_URL = 'http://localhost:5000/api';
+const USE_LOCAL_API = false;
+export const API_URL = __DEV__ && USE_LOCAL_API ? LOCAL_API_URL : LIVE_API_URL;
 
 /** Must match APP_API_KEY in backend/.env. (Ships in the app — not a secret, just a gate.) */
 export const APP_API_KEY = 'girqt9foav5n8zmj620bpwcslek14yxd';

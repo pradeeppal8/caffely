@@ -156,6 +156,8 @@ const settingSchema = new Schema(
     themeColor: { type: String, default: '#00B265', match: /^#[0-9a-fA-F]{6}$/ },
     // Website background (header, hero, footer, menu drawer…).
     webBackground: { type: String, default: '#0C3A2C', match: /^#[0-9a-fA-F]{6}$/ },
+    // Mobile app background (screens, cards). '' = the app's own light / dark colours.
+    appBackground: { type: String, default: '', match: /^(#[0-9a-fA-F]{6})?$/ },
   },
   opts,
 );

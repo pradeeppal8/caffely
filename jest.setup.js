@@ -30,7 +30,10 @@ jest.mock('socket.io-client', () => {
 });
 
 // No network in tests: keep the default theme colour.
-jest.mock('./src/services/settingsApi', () => ({ fetchThemeColor: jest.fn(() => Promise.resolve(null)) }));
+jest.mock('./src/services/settingsApi', () => ({
+  fetchThemeColor: jest.fn(() => Promise.resolve(null)),
+  fetchAppColors: jest.fn(() => Promise.resolve(null)),
+}));
 
 // Native pickers have no JS fallback in the test environment.
 jest.mock('react-native-image-picker', () => ({
@@ -46,3 +49,7 @@ jest.mock('@react-native-community/datetimepicker', () => {
     DateTimePickerAndroid: DateTimePicker.DateTimePickerAndroid,
   };
 });
+
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);

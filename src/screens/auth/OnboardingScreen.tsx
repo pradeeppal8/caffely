@@ -2,8 +2,6 @@ import React, { useRef, useState } from 'react';
 import {
   Animated,
   FlatList,
-  Image,
-  ImageSourcePropType,
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -18,17 +16,24 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Svg, { Path } from 'react-native-svg';
 import PillButton from '../../components/auth/PillButton';
 import { MockWallet, PhoneFrame } from '../../components/auth/PhoneMockup';
+import ThemedImage, { ThemedSource } from '../../components/ThemedImage';
 import { APP_NAME, useAppTheme } from '../../context/ThemeContext';
 import type { RootStackParamList } from '../../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 
-/** A slide shows either a supplied phone-mockup image or a code-drawn mockup. */
+/**
+ * A slide shows either a supplied phone-mockup image or a code-drawn mockup.
+ * Image mockups come with two extra layers so their green UI parts (banner, buttons, prices…)
+ * follow the theme colour from the admin panel: `tint` (white shape → drawn in the theme colour)
+ * and `shade` (puts the original light and shadow back on top).
+ */
+type MockupImage = ThemedSource & { aspect: number };
 type Slide = {
   key: string;
   title: string;
   body: string;
-  image?: { source: ImageSourcePropType; aspect: number };
+  image?: MockupImage;
   Mock?: React.ComponentType;
 };
 
@@ -37,7 +42,12 @@ const SLIDES: Slide[] = [
     key: 'anytime',
     title: 'Get Your Coffee -\nAnytime, Anywhere',
     body: `Choose the way you want to enjoy your coffee with ${APP_NAME}. Just a few taps on the app, and your coffee is ready for you.`,
-    image: { source: require('../../assets/images/onboarding_home.png'), aspect: 1070 / 1470 },
+    image: {
+      source: require('../../assets/images/onboarding_home.png'),
+      tint: require('../../assets/images/onboarding_home_tint.png'),
+      shade: require('../../assets/images/onboarding_home_shade.png'),
+      aspect: 1070 / 1470,
+    },
   },
   {
     key: 'wallet',
@@ -49,11 +59,17 @@ const SLIDES: Slide[] = [
     key: 'explore',
     title: 'Explore the World of\nCoffee Right Now',
     body: `Dive into the fascinating world of coffee with ${APP_NAME}. Discover unique and delightful coffee flavors, one sip at a time.`,
-    image: { source: require('../../assets/images/onboarding_menu.png'), aspect: 1059 / 1485 },
+    image: {
+      source: require('../../assets/images/onboarding_menu.png'),
+      tint: require('../../assets/images/onboarding_menu_tint.png'),
+      shade: require('../../assets/images/onboarding_menu_shade.png'),
+      aspect: 1059 / 1485,
+    },
   },
 ];
 
 const TEXT_AREA_MIN = 210;
+
 
 export default function OnboardingScreen({ navigation }: Props) {
   const { colors } = useAppTheme();
@@ -114,12 +130,7 @@ export default function OnboardingScreen({ navigation }: Props) {
           <View style={[styles.phoneWrap, { top: place.top }]}>
             {item.image ? (
               // The supplied mockup already includes the phone body and side buttons.
-              <Image
-                source={item.image.source}
-                style={{ width: place.w, height: place.h }}
-                resizeMode="contain"
-                accessibilityIgnoresInvertColors
-              />
+              <ThemedImage image={item.image} color={colors.primary} style={{ width: place.w, height: place.h }} />
             ) : Mock ? (
               <PhoneFrame width={place.w}>
                 <Mock />

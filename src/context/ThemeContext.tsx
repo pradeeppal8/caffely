@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { AppState, useColorScheme } from 'react-native';
-import { fetchThemeColor } from '../services/settingsApi';
+import { fetchAppColors } from '../services/settingsApi';
+import { APP_THEMES } from '../theme/appThemes';
 
 /** Brand name shown on splash / welcome / onboarding copy. Change it here only. */
 export const APP_NAME = 'Caffely';
@@ -93,6 +94,51 @@ export function withPrimary(base: Palette, primary: string): Palette {
   };
 }
 
+/** Mix two colours: t = 0 → a, t = 1 → b. */
+const blend = (a: string, b: string, t: number) => {
+  const x = rgb(a);
+  const y = rgb(b);
+  return hex(x.map((v, i) => v + (y[i] - v) * t));
+};
+
+/**
+ * Palette for a background chosen in the admin panel (Settings → Mobile App Background Color).
+ * A ready-made theme (src/theme/appThemes.ts) brings its own text colours; any other colour gets
+ * them worked out from its brightness. Cards, borders and buttons are shades of the background.
+ * '' → the normal light / dark palette.
+ */
+export function withBackground(base: Palette, background: string): Palette {
+  if (!/^#[0-9a-fA-F]{6}$/.test(background)) {
+    return base;
+  }
+  const bg = background.toUpperCase();
+  const preset = APP_THEMES.find(t => t.background.toUpperCase() === bg);
+  const isLight = preset ? luminance(preset.text) < 0.2 : luminance(bg) > 0.35;
+  const text = preset?.text ?? (isLight ? '#1A1C22' : '#FFFFFF');
+  const textMuted = preset?.secondaryText ?? blend(text, bg, 0.25);
+  // Light backgrounds: cards a little darker; dark backgrounds: cards a little lighter.
+  const shade = (amount: number) => mix(bg, isLight ? -amount : amount);
+  return {
+    ...base,
+    isDark: !isLight,
+    background: bg,
+    surface: shade(0.06),
+    surfaceAlt: shade(0.11),
+    dialog: shade(0.06),
+    border: shade(0.16),
+    divider: shade(0.11),
+    text,
+    textMuted,
+    textFaint: blend(textMuted, bg, 0.35),
+    placeholder: blend(textMuted, bg, 0.4),
+    secondaryButton: shade(0.18),
+    onSecondaryButton: text,
+    dotInactive: shade(0.26),
+    mockScreen: bg,
+    mockCard: shade(0.11),
+  };
+}
+
 export type ThemeMode = 'system' | 'light' | 'dark';
 
 type ThemeState = {
@@ -109,35 +155,44 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const scheme = useColorScheme();
   const [mode, setMode] = useState<ThemeMode>('system');
   const [primary, setPrimary] = useState(DEFAULT_PRIMARY);
-  const isDark = mode === 'system' ? scheme === 'dark' : mode === 'dark';
+  const [background, setBackground] = useState('');
+  const modeDark = mode === 'system' ? scheme === 'dark' : mode === 'dark';
 
-  // Theme colour from the admin panel: on start and whenever the app comes back to the foreground.
+  // Colours from the admin panel (Settings → Mobile App Color Palette / Background Color): on
+  // start, whenever the app comes back to the foreground, and every 30 s while it is open.
   useEffect(() => {
     let alive = true;
     const load = () =>
-      fetchThemeColor().then(c => {
-        if (alive && c) {
-          setPrimary(c);
+      fetchAppColors().then(c => {
+        if (!alive || !c) {
+          return;
         }
+        if (c.themeColor) {
+          setPrimary(c.themeColor);
+        }
+        setBackground(c.appBackground);
       });
     load();
     const sub = AppState.addEventListener('change', s => s === 'active' && load());
+    const timer = setInterval(() => AppState.currentState === 'active' && load(), 30000);
     return () => {
       alive = false;
       sub.remove();
+      clearInterval(timer);
     };
   }, []);
 
-  const value = useMemo<ThemeState>(
-    () => ({
-      colors: withPrimary(isDark ? darkPalette : lightPalette, primary),
-      isDark,
+  const value = useMemo<ThemeState>(() => {
+    // An admin background replaces the light / dark palette (and decides light or dark text).
+    const colors = withPrimary(withBackground(modeDark ? darkPalette : lightPalette, background), primary);
+    return {
+      colors,
+      isDark: colors.isDark,
       mode,
       setMode,
-      toggle: () => setMode(isDark ? 'light' : 'dark'),
-    }),
-    [isDark, mode, primary],
-  );
+      toggle: () => setMode(modeDark ? 'light' : 'dark'),
+    };
+  }, [modeDark, mode, primary, background]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

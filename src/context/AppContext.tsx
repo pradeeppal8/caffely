@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import AsyncStorage from '../services/storage';
 
 export type Profile = {
   nickname: string;
@@ -18,6 +19,10 @@ export type Profile = {
 type AppState = {
   profile: Profile;
   isGuest: boolean;
+  /** True after sign in / sign up — kept on the phone, so the app reopens on Home. */
+  signedIn: boolean;
+  /** The saved session has been read (Splash waits for this before deciding where to go). */
+  ready: boolean;
   signIn: (contact: { email?: string; mobile?: string }) => void;
   continueAsGuest: () => void;
   updateProfile: (p: Partial<Profile>) => void;
@@ -45,13 +50,51 @@ const defaultProfile: Profile = {
   address: '701 7th Ave, New York, NY 10036, USA',
 };
 
+/** Where the signed-in session is kept on the phone. */
+export const SESSION_KEY = 'caffely-session';
+type Session = { signedIn: boolean; profile: Profile; favoriteIds: string[] };
+
 const AppContext = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile>(defaultProfile);
   const [isGuest, setIsGuest] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [ready, setReady] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<string[]>(DEFAULT_FAVORITES);
   const [inviteCode, setInviteCode] = useState<string | null>(null);
+  const loaded = useRef(false);
+
+  // Restore the last session (if any) when the app starts.
+  useEffect(() => {
+    AsyncStorage.getItem(SESSION_KEY)
+      .then(raw => {
+        const s = raw ? (JSON.parse(raw) as Partial<Session>) : null;
+        if (s?.signedIn) {
+          setSignedIn(true);
+          setProfile({ ...defaultProfile, ...s.profile });
+          if (Array.isArray(s.favoriteIds)) {
+            setFavoriteIds(s.favoriteIds);
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        loaded.current = true;
+        setReady(true);
+      });
+  }, []);
+
+  // Keep the saved session up to date (profile edits, favourites); remove it on sign out.
+  useEffect(() => {
+    if (!loaded.current) {
+      return;
+    }
+    const save = signedIn
+      ? AsyncStorage.setItem(SESSION_KEY, JSON.stringify({ signedIn, profile, favoriteIds } satisfies Session))
+      : AsyncStorage.removeItem(SESSION_KEY);
+    save.catch(() => {});
+  }, [signedIn, profile, favoriteIds]);
 
   const value = useMemo<AppState>(
     () => ({
@@ -59,12 +102,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       inviteCode,
       setInviteCode,
       isGuest,
+      signedIn,
+      ready,
       favoriteIds,
       isFavorite: id => favoriteIds.includes(id),
       toggleFavorite: id =>
         setFavoriteIds(ids => (ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id])),
       signIn: ({ email, mobile }) => {
         setIsGuest(false);
+        setSignedIn(true);
         setProfile(p => ({
           ...p,
           email: email ?? p.email,
@@ -76,11 +122,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       updateProfile: patch => setProfile(p => ({ ...p, ...patch })),
       signOut: () => {
         setIsGuest(false);
+        setSignedIn(false);
         setProfile(defaultProfile);
         setFavoriteIds(DEFAULT_FAVORITES);
       },
     }),
-    [profile, isGuest, favoriteIds, inviteCode],
+    [profile, isGuest, signedIn, ready, favoriteIds, inviteCode],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
