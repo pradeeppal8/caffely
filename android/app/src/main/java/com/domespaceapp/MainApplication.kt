@@ -18,6 +18,8 @@ class MainApplication : Application(), ReactApplication {
             PackageList(this).packages.apply {
               // "Continue with Google" account chooser (GoogleAccountModule.kt).
               add(GoogleAccountPackage())
+              // Saves the theme colours for the native launch screen (LaunchScreen.kt).
+              add(LaunchThemePackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

@@ -50,6 +50,31 @@ const defaultProfile: Profile = {
   address: '701 7th Ave, New York, NY 10036, USA',
 };
 
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+
+/**
+ * Name worked out from the login: shyam.kumar@gmail.com → "Shyam Kumar", a phone number →
+ * "Caffely User". Used until the user fills in their own name (Complete / Edit Profile).
+ */
+export function nameFromLogin(email: string, mobile = ''): { firstName: string; lastName: string } {
+  const local = email.split('@')[0] ?? '';
+  const parts = local.split(/[._\-+0-9]+/).filter(Boolean);
+  if (parts.length) {
+    return { firstName: cap(parts[0]), lastName: parts.slice(1).map(cap).join(' ') };
+  }
+  return mobile ? { firstName: 'Caffely', lastName: 'User' } : { firstName: 'Coffee', lastName: 'Lover' };
+}
+
+/** Replaces the demo name (Andrew Ainsley) with one from the user's own email / number. */
+function withOwnName(p: Profile): Profile {
+  const isDemoName = p.firstName === defaultProfile.firstName && p.lastName === defaultProfile.lastName;
+  if (!isDemoName || p.email.toLowerCase() === defaultProfile.email) {
+    return p;
+  }
+  const n = nameFromLogin(p.email, p.mobile);
+  return { ...p, ...n, nickname: n.firstName };
+}
+
 /** Where the signed-in session is kept on the phone. */
 export const SESSION_KEY = 'caffely-session';
 type Session = { signedIn: boolean; profile: Profile; favoriteIds: string[] };
@@ -72,7 +97,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const s = raw ? (JSON.parse(raw) as Partial<Session>) : null;
         if (s?.signedIn) {
           setSignedIn(true);
-          setProfile({ ...defaultProfile, ...s.profile });
+          setProfile(withOwnName({ ...defaultProfile, ...s.profile }));
           if (Array.isArray(s.favoriteIds)) {
             setFavoriteIds(s.favoriteIds);
           }
@@ -111,12 +136,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       signIn: ({ email, mobile }) => {
         setIsGuest(false);
         setSignedIn(true);
-        setProfile(p => ({
-          ...p,
-          email: email ?? p.email,
-          emailVerified: !!email || p.emailVerified,
-          mobile: mobile ?? p.mobile,
-        }));
+        setProfile(p => {
+          const sameAccount = email
+            ? p.email.toLowerCase() === email.trim().toLowerCase()
+            : mobile
+              ? p.mobile === mobile
+              : true;
+          if (sameAccount) {
+            // Same person again: keep their profile (name, photo… they may have edited).
+            return withOwnName({ ...p, emailVerified: !!email || p.emailVerified });
+          }
+          // A different account: start from a clean profile named after this email / number.
+          return withOwnName({
+            ...defaultProfile,
+            avatarUri: undefined,
+            dob: undefined,
+            gender: undefined,
+            email: email?.trim() ?? '',
+            emailVerified: !!email,
+            mobile: mobile ?? '',
+          });
+        });
       },
       continueAsGuest: () => setIsGuest(true),
       updateProfile: patch => setProfile(p => ({ ...p, ...patch })),

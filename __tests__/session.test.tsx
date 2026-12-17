@@ -59,3 +59,40 @@ test('a signed-in session survives an app restart', async () => {
   expect(third.ref.current!.signedIn).toBe(false);
   await third.unmount();
 });
+
+test('the name comes from the email you log in with', async () => {
+  const app = await mount();
+  await ReactTestRenderer.act(async () => {
+    app.ref.current!.signIn({ email: 'shyam@gmail.com' });
+  });
+  expect(app.ref.current!.profile.firstName).toBe('Shyam');
+  expect(app.ref.current!.profile.lastName).toBe('');
+
+  // Same account again keeps a name the user edited.
+  await ReactTestRenderer.act(async () => {
+    app.ref.current!.updateProfile({ firstName: 'Shyam', lastName: 'Verma' });
+  });
+  await ReactTestRenderer.act(async () => {
+    app.ref.current!.signIn({ email: 'shyam@gmail.com' });
+  });
+  expect(app.ref.current!.profile.lastName).toBe('Verma');
+
+  // Another account gets its own name (not the previous user's).
+  await ReactTestRenderer.act(async () => {
+    app.ref.current!.signIn({ email: 'pradeep.pal@gmail.com' });
+  });
+  expect(app.ref.current!.profile.firstName).toBe('Pradeep');
+  expect(app.ref.current!.profile.lastName).toBe('Pal');
+  expect(app.ref.current!.profile.email).toBe('pradeep.pal@gmail.com');
+  await app.unmount();
+});
+
+test('a saved session with the demo name is renamed from its email', async () => {
+  await AsyncStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({ signedIn: true, profile: { firstName: 'Andrew', lastName: 'Ainsley', email: 'shyam@gmail.com' } }),
+  );
+  const app = await mount();
+  expect(app.ref.current!.profile.firstName).toBe('Shyam');
+  await app.unmount();
+});

@@ -46,6 +46,8 @@ const SLIDES: Slide[] = [
       source: require('../../assets/images/onboarding_home.png'),
       tint: require('../../assets/images/onboarding_home_tint.png'),
       shade: require('../../assets/images/onboarding_home_shade.png'),
+      bgTint: require('../../assets/images/onboarding_home_bg_tint.png'),
+      bgShade: require('../../assets/images/onboarding_home_bg_shade.png'),
       aspect: 1070 / 1470,
     },
   },
@@ -63,6 +65,8 @@ const SLIDES: Slide[] = [
       source: require('../../assets/images/onboarding_menu.png'),
       tint: require('../../assets/images/onboarding_menu_tint.png'),
       shade: require('../../assets/images/onboarding_menu_shade.png'),
+      bgTint: require('../../assets/images/onboarding_menu_bg_tint.png'),
+      bgShade: require('../../assets/images/onboarding_menu_bg_shade.png'),
       aspect: 1059 / 1485,
     },
   },
@@ -72,7 +76,10 @@ const TEXT_AREA_MIN = 210;
 
 
 export default function OnboardingScreen({ navigation }: Props) {
-  const { colors } = useAppTheme();
+  const { colors, appBackground } = useAppTheme();
+  // The mockups show a dark app screen: repaint it with the admin's background when that is a
+  // dark colour too (their white text would be unreadable on a light one).
+  const mockupScreen = appBackground && colors.isDark ? colors.background : undefined;
   const insets = useSafeAreaInsets();
   const { width, height } = useAppDimensions();
 
@@ -130,7 +137,12 @@ export default function OnboardingScreen({ navigation }: Props) {
           <View style={[styles.phoneWrap, { top: place.top }]}>
             {item.image ? (
               // The supplied mockup already includes the phone body and side buttons.
-              <ThemedImage image={item.image} color={colors.primary} style={{ width: place.w, height: place.h }} />
+              <ThemedImage
+                image={item.image}
+                color={colors.primary}
+                background={mockupScreen}
+                style={{ width: place.w, height: place.h }}
+              />
             ) : Mock ? (
               <PhoneFrame width={place.w}>
                 <Mock />

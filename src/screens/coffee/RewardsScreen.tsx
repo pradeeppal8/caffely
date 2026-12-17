@@ -7,7 +7,7 @@ import Clipboard from '@react-native-clipboard/clipboard';
 import { Copy } from 'lucide-react-native';
 import ScreenHeader from '../../components/coffee/ScreenHeader';
 import PillButton from '../../components/auth/PillButton';
-import { APP_NAME, useAppTheme } from '../../context/ThemeContext';
+import { APP_NAME, mix, useAppTheme } from '../../context/ThemeContext';
 import { useApp } from '../../context/AppContext';
 import { referralCode, referralMessage } from '../../data/rewards';
 import { referralLink } from '../../services/deepLinks';
@@ -20,6 +20,10 @@ export default function RewardsScreen({ navigation }: Props) {
   const { profile } = useApp();
   const code = referralCode(profile.email || 'guest');
   const link = referralLink(code);
+  /** Very light shade of the theme colour (admin → Mobile App Color Palette) behind the QR. */
+  const qrLight = mix(colors.primary, 0.82);
+  /** Deep shade of the theme colour for the squares (contrast stays 7:1+, so it still scans). */
+  const qrDark = mix(colors.primary, -0.62);
 
   const copy = () => {
     Clipboard.setString(code);
@@ -49,10 +53,11 @@ export default function RewardsScreen({ navigation }: Props) {
         </Text>
 
         <View style={[styles.qrBox, { backgroundColor: colors.surface }]}>
-          {/* White quiet zone keeps the code scannable in dark mode. */}
-          <View style={styles.qrInner}>
-            {/* Scanning opens the referral link -> the app's Sign Up with this code filled in. */}
-            <QRCode value={link} size={210} color="#000000" backgroundColor="#FFFFFF" />
+          {/* QR in the theme colour: deep shade squares on a light tint (strong contrast, so
+              every camera can still scan it). */}
+          <View style={[styles.qrInner, { backgroundColor: qrLight }]}>
+            {/* Scanning opens the Caffely website with this referral code. */}
+            <QRCode value={link} size={210} color={qrDark} backgroundColor={qrLight} />
           </View>
         </View>
 
@@ -86,7 +91,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 26, fontWeight: '800', marginTop: 8 },
   text: { fontSize: 15, lineHeight: 23, textAlign: 'center', marginTop: 14 },
   qrBox: { borderRadius: 20, padding: 18, marginTop: 28 },
-  qrInner: { backgroundColor: '#FFFFFF', padding: 12, borderRadius: 8 },
+  qrInner: { padding: 12, borderRadius: 8 },
   caption: { fontSize: 14, marginTop: 28 },
   codeBox: {
     alignSelf: 'stretch',

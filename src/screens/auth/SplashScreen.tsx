@@ -15,7 +15,9 @@ const SPLASH_MS = 2200;
 export default function SplashScreen({ navigation }: Props) {
   const { colors, isDark } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const fade = useRef(new Animated.Value(0)).current;
+  // Starts fully visible: it sits exactly on top of the native launch screen (LaunchScreen.kt),
+  // so the switch from native to JS is invisible.
+  const fade = useRef(new Animated.Value(1)).current;
 
   const { inviteCode, signedIn, ready } = useApp();
   const inviteRef = useRef(inviteCode);
@@ -23,7 +25,6 @@ export default function SplashScreen({ navigation }: Props) {
   const [timeUp, setTimeUp] = useState(false);
 
   useEffect(() => {
-    Animated.timing(fade, { toValue: 1, duration: 600, useNativeDriver: true }).start();
     const t = setTimeout(() => setTimeUp(true), SPLASH_MS);
     return () => clearTimeout(t);
   }, [fade]);

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Alert, Image, Pressable, SectionList, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,9 +15,9 @@ import {
 import { TakeawayCup } from '../../components/auth/PhoneMockup';
 import { cupPhotoForSleeve } from '../../data/coffee';
 import { useAppTheme } from '../../context/ThemeContext';
+import { useNotifications } from '../../context/NotificationsContext';
 import {
   AppNotification,
-  demoNotifications,
   groupByDay,
   NotificationIcon,
   timeLabel,
@@ -75,11 +75,11 @@ function NotificationRow({ item, onPress }: { item: AppNotification; onPress: ()
 
 export default function NotificationsScreen({ navigation }: Props) {
   const { colors, isDark } = useAppTheme();
-  const [items, setItems] = useState(demoNotifications);
+  const { items, markRead } = useNotifications();
   const sections = useMemo(() => groupByDay(items), [items]);
 
   const open = (id: string) => {
-    setItems(list => list.map(n => (n.id === id ? { ...n, read: true } : n)));
+    markRead(id); // also lowers the count on the Home bell
     // TODO: navigate to the order / offer / settings this notification is about.
   };
 

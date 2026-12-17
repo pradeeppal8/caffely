@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider } from './src/context/AppContext';
 import { ThemeProvider } from './src/context/ThemeContext';
 import { StoreProvider } from './src/context/StoreContext';
+import { NotificationsProvider } from './src/context/NotificationsContext';
 import RootNavigator from './src/navigation/RootNavigator';
 
 export default function App() {
@@ -15,7 +16,9 @@ export default function App() {
       <ThemeProvider>
         <AppProvider>
           <StoreProvider>
-            <RootNavigator />
+            <NotificationsProvider>
+              <RootNavigator />
+            </NotificationsProvider>
           </StoreProvider>
         </AppProvider>
       </ThemeProvider>

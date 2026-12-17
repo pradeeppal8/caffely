@@ -8,6 +8,7 @@ import LocationPrompt from '../../components/coffee/LocationPrompt';
 import { BasketBar } from '../../components/commerce/OrderParts';
 import { MenuCard, SectionTitle, ShopCard } from '../../components/coffee/HomeSections';
 import { useAppTheme } from '../../context/ThemeContext';
+import { useNotifications } from '../../context/NotificationsContext';
 import { useApp } from '../../context/AppContext';
 import { HOME_MENU_PREVIEW, HOME_SHOP_PREVIEW, MENU, PROMOS, SHOPS, Shop } from '../../data/coffee';
 
@@ -28,6 +29,7 @@ function ShopSeparator() {
 
 export default function CoffeeHomeScreen() {
   const { colors, isDark } = useAppTheme();
+  const { unread } = useNotifications();
   const { profile } = useApp();
   const navigation = useNavigation();
 
@@ -66,9 +68,17 @@ export default function CoffeeHomeScreen() {
             style={[styles.bell, { borderColor: colors.border }]}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel="Notifications">
+            accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
             <Bell size={22} color={colors.text} />
-            <View style={[styles.bellDot, { backgroundColor: colors.danger, borderColor: colors.background }]} />
+            {/* Unread count in the theme colour (hidden when everything is read). */}
+            {unread > 0 ? (
+              <View
+                style={[styles.bellBadge, { backgroundColor: colors.primary, borderColor: colors.background }]}>
+                <Text style={[styles.bellBadgeText, { color: colors.onPrimary }]}>
+                  {unread > 9 ? '9+' : unread}
+                </Text>
+              </View>
+            ) : null}
           </Pressable>
         </View>
 
@@ -140,15 +150,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bellDot: {
+  bellBadge: {
     position: 'absolute',
-    top: 11,
-    right: 13,
-    width: 9,
-    height: 9,
-    borderRadius: 5,
-    borderWidth: 1.5,
+    top: -4,
+    right: -4,
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 5,
+    borderRadius: 11,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  bellBadgeText: { fontSize: 11, fontWeight: '800', includeFontPadding: false },
   hList: { paddingHorizontal: 24 },
   shopGap: { width: 14 },
   grid: {
