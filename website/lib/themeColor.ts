@@ -54,8 +54,34 @@ function applyWebTheme(t: WebTheme, presets: WebThemePreset[]) {
     s.setProperty('--on-bg-heading', p ? p.heading : text);
     s.setProperty('--on-bg-icon', p ? p.icon : text);
     s.setProperty('--bg-overlay', p ? p.imageOverlay : 'rgba(' + rgb(c900).join(', ') + ', 0.15)');
+    // Light sections / cards on the white pages (e.g. beige for the coffee-brown theme).
+    if (p && p.surface) s.setProperty('--web-surface', p.surface);
+    else s.removeProperty('--web-surface');
     s.setProperty('--on-bg-veil', light ? 'rgba(0, 0, 0, 0.07)' : 'rgba(255, 255, 255, 0.1)');
     s.setProperty('--on-bg-danger', light ? '#b42318' : '#ffb4b4');
+    // Logo cup on the header / footer: the theme colour, unless it would vanish into the
+    // background (e.g. dark-brown accent on a dark-brown bar) — then the light icon colour.
+    var accent = t.themeColor && HEX.test(t.themeColor) ? t.themeColor : null;
+    if (accent) {
+      var la = lum(accent), lb = lum(bg);
+      var contrast = (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+      var low = contrast < 2;
+      s.setProperty('--logo-color', low ? (p ? p.icon : text) : accent);
+      // Buttons sitting on the background colour (header, hero, banner, newsletter): same idea —
+      // a light button with dark text when the accent matches the background.
+      if (low) {
+        var btn = p ? p.surface || p.icon : text;
+        s.setProperty('--bg-btn', btn);
+        s.setProperty('--bg-btn-text', lum(btn) > 0.45 ? bg : '#ffffff');
+      } else {
+        s.removeProperty('--bg-btn');
+        s.removeProperty('--bg-btn-text');
+      }
+    } else {
+      s.removeProperty('--logo-color');
+      s.removeProperty('--bg-btn');
+      s.removeProperty('--bg-btn-text');
+    }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', bg); // phone browser bar colour
   }

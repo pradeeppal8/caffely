@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
 import { api, MenuItem } from '@/lib/api';
 import { useFetch } from '@/lib/store';
@@ -11,8 +12,17 @@ const FIRST = 12;
 const MORE = 4;
 
 export default function MenuPage() {
+  return (
+    <Suspense fallback={null}>
+      <MenuInner />
+    </Suspense>
+  );
+}
+
+/** /menu?cat=Iced opens on that category (links from the About page). */
+function MenuInner() {
   const { data, loading, error, reload } = useFetch(() => api<{ items: MenuItem[] }>('/menu'), []);
-  const [cat, setCat] = useState('All');
+  const [cat, setCat] = useState(useSearchParams().get('cat') || 'All');
   const [limit, setLimit] = useState(FIRST);
   const items = data?.items ?? [];
   const cats = useMemo(() => ['All', ...new Set(items.map(i => i.category))], [items]);

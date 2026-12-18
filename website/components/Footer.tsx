@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import LogoMark from './LogoMark';
+import BrandLogo from './BrandLogo';
 
 function Social() {
   // Icons drawn inline (brand icons aren't in this icon set).
@@ -31,8 +31,7 @@ export default function Footer() {
           <div className="cols">
             <div>
               <Link href="/" className="logo" style={{ marginBottom: 14 }}>
-                <LogoMark />
-                Caffely
+                <BrandLogo place="footer" />
               </Link>
               <p style={{ lineHeight: 1.8, maxWidth: 320, fontSize: 'var(--fs-sm)' }}>
                 Good coffee, good mood. Caffely brews specialty coffee every day — order online, book a table or drop by for
@@ -74,8 +73,7 @@ export default function Footer() {
         <div className="cols">
           <div>
             <Link href="/" className="logo" style={{ marginBottom: 12 }}>
-              <LogoMark />
-              Caffely
+              <BrandLogo place="footer" />
             </Link>
             <p style={{ lineHeight: 1.7, maxWidth: 300 }}>Good coffee, good mood. Freshly brewed every day and delivered to your door.</p>
           </div>

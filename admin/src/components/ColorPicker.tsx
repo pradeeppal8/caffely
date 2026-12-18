@@ -4,7 +4,7 @@ import { normalizeHex, readableOn } from '../color';
 
 /** Palette shown in the picker (4 × 4), the app's default green first. */
 export const SWATCHES = [
-  '#00B265', '#16A085', '#2ECC71', '#27AE60',
+  '#00B265', '#16A085', '#2ECC71', '#30261C',
   '#1E1E1E', '#2980B9', '#C8906D', '#8E44AD',
   '#34495E', '#145C3E', '#542C3C', '#9D6777',
   '#BC7B6F', '#C592A8', '#05B084', '#5D9F96',
@@ -16,6 +16,16 @@ export const SWATCHES = [
  * text / heading / icon / photo-overlay colours (same list in website/lib/webThemes.ts).
  */
 export const THEME_COLORS = [
+  {
+    // Coffee brown (dark brown bars / buttons, beige sections)
+    background: '#30261C',
+    text: '#FFFFFF',
+    secondaryText: '#E2D9C8',
+    heading: '#FFFFFF',
+    icon: '#E2D9C8',
+    imageOverlay: 'rgba(30, 22, 14, 0.45)',
+    surface: '#E2D9C8',
+  },
   {
     background: '#5C3028',
     text: '#FFFFFF',

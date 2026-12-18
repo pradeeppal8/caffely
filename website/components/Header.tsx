@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Coffee, Home, LogOut, Menu, Package, ShoppingBag, User, X } from 'lucide-react';
 import { useAuth, useCart, useToast } from '@/lib/store';
-import LogoMark from './LogoMark';
+import BrandLogo from './BrandLogo';
 
 export const NAV = [
   { href: '/', label: 'Home' },
@@ -80,8 +80,7 @@ export default function Header() {
       <header className={`header ${overHero ? 'over-hero' : ''}`}>
         <div className="container">
           <Link href="/" className="logo" aria-label="Caffely home">
-            <LogoMark />
-            Caffely
+            <BrandLogo place="header" />
           </Link>
           <nav className="nav" aria-label="Main">
             {NAV.map(n => (

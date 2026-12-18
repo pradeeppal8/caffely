@@ -158,6 +158,14 @@ const settingSchema = new Schema(
     webBackground: { type: String, default: '#0C3A2C', match: /^#[0-9a-fA-F]{6}$/ },
     // Mobile app background (screens, cards). '' = the app's own light / dark colours.
     appBackground: { type: String, default: '', match: /^(#[0-9a-fA-F]{6})?$/ },
+    // Website branding (admin → Settings → Branding). Images are kept as data URLs (small files);
+    // the website loads them from /api/public/logo/:kind. '' = use the built-in Caffely logo.
+    headerLogo: { type: String, default: '', select: false },
+    footerLogo: { type: String, default: '', select: false },
+    favicon: { type: String, default: '', select: false },
+    logoStyle: { type: String, enum: ['image', 'image-name', 'default'], default: 'image' },
+    // Changes whenever a logo changes → new image URLs (browsers re-download them).
+    brandingVersion: { type: Number, default: 0 },
   },
   opts,
 );

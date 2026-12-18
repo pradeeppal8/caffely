@@ -12,6 +12,7 @@ import {
   Setting,
 } from './models.js';
 import { assertId, asyncRoute, escapeRegex, HttpError, pageParams } from './http.js';
+import { getBranding, saveBranding } from './branding.js';
 
 export const api = Router();
 
@@ -233,6 +234,7 @@ export async function getSettings() {
     themeColor: s?.themeColor || DEFAULT_THEME_COLOR, // accent: app + website buttons/highlights
     webBackground: s?.webBackground || DEFAULT_WEB_BACKGROUND, // website header / hero / footer
     appBackground: s?.appBackground || '', // mobile app screens ('' = app default light / dark)
+    branding: await getBranding(), // website logos (versioned image URLs) + logo style
   };
 }
 
@@ -258,6 +260,9 @@ api.put(
     res.json(await getSettings());
   }),
 );
+
+/** PUT /api/settings/branding — header / footer logo, favicon (data URL or null) and logoStyle. */
+api.put('/settings/branding', asyncRoute(async (req, res) => res.json(await saveBranding(req.body))));
 
 /* ───────── Reviews ───────── */
 

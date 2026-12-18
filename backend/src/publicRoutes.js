@@ -9,6 +9,7 @@ import { config } from './config.js';
 import { Booking, Customer, Message, Order, Product, Review } from './models.js';
 import { asyncRoute, escapeRegex, HttpError } from './http.js';
 import { getSettings } from './routes.js';
+import { sendLogo } from './branding.js';
 
 export const publicApi = Router();
 
@@ -109,6 +110,9 @@ publicApi.get(
   '/settings',
   asyncRoute(async (_req, res) => res.json(await getSettings())),
 );
+
+/** Website logos / favicon uploaded in the admin panel (image file, cached by version). */
+publicApi.get('/logo/:kind', asyncRoute(sendLogo));
 
 /* ───────── menu & reviews ───────── */
 

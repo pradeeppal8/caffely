@@ -16,9 +16,12 @@ export type WebThemePreset = {
   heading: string;
   icon: string;
   imageOverlay: string;
+  /** Light section / card colour on the white pages (optional; else a tint of the theme colour). */
+  surface?: string;
 };
 
 export const WEB_THEMES: WebThemePreset[] = [
+  { background: '#30261C', text: '#FFFFFF', secondaryText: '#E2D9C8', heading: '#FFFFFF', icon: '#E2D9C8', imageOverlay: 'rgba(30, 22, 14, 0.45)', surface: '#E2D9C8' },
   { background: '#5C3028', text: '#FFFFFF', secondaryText: '#E8D5CF', heading: '#FFF4EE', icon: '#DEA785', imageOverlay: 'rgba(45, 20, 15, 0.45)' },
   { background: '#8F6779', text: '#FFFFFF', secondaryText: '#F0E2E9', heading: '#FFF5FA', icon: '#F5C9D9', imageOverlay: 'rgba(50, 25, 40, 0.40)' },
   { background: '#5A322A', text: '#FFFFFF', secondaryText: '#EAD6CF', heading: '#FFF4EE', icon: '#DEA785', imageOverlay: 'rgba(40, 18, 12, 0.45)' },

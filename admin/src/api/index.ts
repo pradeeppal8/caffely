@@ -72,6 +72,23 @@ export type AppSettings = {
   webBackground: string;
   /** Mobile app background (screens, cards); '' = the app's own light / dark colours. */
   appBackground: string;
+  /** Website logos (image URLs relative to the API, null = built-in logo) + logo style. */
+  branding: Branding;
+};
+
+export type LogoStyle = 'image' | 'image-name' | 'default';
+export type Branding = {
+  logoStyle: LogoStyle;
+  headerLogo: string | null;
+  footerLogo: string | null;
+  favicon: string | null;
+};
+/** What to change: a data URL = new image, null = delete it. */
+export type BrandingUpdate = {
+  headerLogo?: string | null;
+  footerLogo?: string | null;
+  favicon?: string | null;
+  logoStyle?: LogoStyle;
 };
 
 export type Booking = {
@@ -131,7 +148,10 @@ export const api = {
     http.patch<Booking>(`/bookings/${id}`, { status }).then(r => r.data),
 
   settings: () => http.get<AppSettings>('/settings').then(r => r.data),
-  saveSettings: (data: Partial<AppSettings>) => http.put<AppSettings>('/settings', data).then(r => r.data),
+  saveSettings: (data: Partial<Omit<AppSettings, 'branding'>>) => http.put<AppSettings>('/settings', data).then(r => r.data),
+  saveBranding: (data: BrandingUpdate) => http.put<Branding>('/settings/branding', data).then(r => r.data),
+  /** Full URL of an uploaded logo (the API returns it relative to its base URL). */
+  logoUrl: (path: string | null) => (path ? `${http.defaults.baseURL}${path}` : null),
 
   reviews: () => http.get<{ items: Review[]; total: number; average: number }>('/reviews').then(r => r.data),
 };

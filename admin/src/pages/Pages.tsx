@@ -13,6 +13,7 @@ import { ThemePref, useChartColors, useTheme } from '../theme';
 import { useAuth } from '../auth';
 import { LoadState, PageHead, Stars, StatusBadge, Switch, toast, toneOf } from '../components/ui';
 import ColorPicker, { THEME_COLORS } from '../components/ColorPicker';
+import BrandingSettings from '../components/BrandingSettings';
 
 /* ───────── Categories (API) ───────── */
 export function Categories() {
@@ -493,6 +494,7 @@ export function Settings() {
         <AppBackgroundRow />
         <WebBackgroundRow />
       </div>
+      <BrandingSettings />
       <form className="card card-pad" onSubmit={e => { e.preventDefault(); toast('Data saved successfully!'); }}>
         <div className="card-head"><h3>Store profile</h3></div>
         <div className="form">

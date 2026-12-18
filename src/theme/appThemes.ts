@@ -12,6 +12,7 @@ export type AppThemePreset = {
 };
 
 export const APP_THEMES: AppThemePreset[] = [
+  { background: '#30261C', text: '#FFFFFF', secondaryText: '#E2D9C8', heading: '#FFFFFF', icon: '#E2D9C8' },
   { background: '#5C3028', text: '#FFFFFF', secondaryText: '#E8D5CF', heading: '#FFF4EE', icon: '#DEA785' },
   { background: '#8F6779', text: '#FFFFFF', secondaryText: '#F0E2E9', heading: '#FFF5FA', icon: '#F5C9D9' },
   { background: '#5A322A', text: '#FFFFFF', secondaryText: '#EAD6CF', heading: '#FFF4EE', icon: '#DEA785' },

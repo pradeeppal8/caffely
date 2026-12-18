@@ -38,7 +38,10 @@ app.use(
       cb(null, !origin || config.corsOrigins.includes(origin) || (allowLan && LAN_ORIGIN.test(origin))),
   }),
 );
-app.use(express.json({ limit: '200kb' }));
+// Logo uploads (data URLs) need a bigger body; everything else stays small.
+const smallJson = express.json({ limit: '200kb' });
+const uploadJson = express.json({ limit: '4mb' });
+app.use((req, res, next) => (req.path === '/api/settings/branding' ? uploadJson : smallJson)(req, res, next));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 // Opening the API address in a browser shows what it is instead of an error.
