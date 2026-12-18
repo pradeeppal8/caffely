@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Banknote, Building2, CreditCard, Smartphone } from 'lucide-react';
+import { ArrowLeft, Banknote, Building2, CreditCard, Lock, Smartphone } from 'lucide-react';
 import { api, Order } from '@/lib/api';
 import { inr } from '@/lib/format';
 import { rememberGuestOrder, useAuth, useCart, useToast } from '@/lib/store';
+import { COUPON_KEY, useCelebrate } from '@/components/Celebration';
 
 const PAYMENTS = [
   { key: 'UPI', Icon: Smartphone },
@@ -18,7 +18,6 @@ type Payment = (typeof PAYMENTS)[number]['key'];
 const STEPS = ['Shipping', 'Payment', 'Review'];
 
 export default function Checkout() {
-  const router = useRouter();
   const toast = useToast();
   const { user } = useAuth();
   const { lines, subtotal, clear, ready } = useCart();
@@ -28,6 +27,37 @@ export default function Checkout() {
   const [payment, setPayment] = useState<Payment>('UPI');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const celebrate = useCelebrate();
+  /** Order placed → show "thank you" (not the empty-cart message) behind the party popup. */
+  const [placed, setPlaced] = useState<Order | null>(null);
+  // Coupon (e.g. BREWCLUB10 from the newsletter); the server checks it again and does the maths.
+  const [couponText, setCouponText] = useState('');
+  const [coupon, setCoupon] = useState<{ code: string; percent: number; label: string } | null>(null);
+  const [couponBusy, setCouponBusy] = useState(false);
+  const discount = coupon ? Math.round((subtotal * coupon.percent) / 100) : 0;
+  const total = subtotal - discount;
+
+  useEffect(() => {
+    setCouponText(localStorage.getItem(COUPON_KEY) || '');
+  }, []);
+
+  const applyCoupon = async () => {
+    const code = couponText.trim();
+    if (!code) return;
+    setCouponBusy(true);
+    try {
+      const c = await api<{ code: string; percent: number; label: string }>(
+        `/coupons/${encodeURIComponent(code)}?email=${encodeURIComponent(ship.email || user?.email || '')}`,
+      );
+      setCoupon(c);
+      toast(`${c.code} applied — ${c.label}`);
+    } catch (e) {
+      setCoupon(null);
+      toast((e as Error).message, 'error');
+    } finally {
+      setCouponBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (user) setShip(s => ({ ...s, name: s.name || user.name, email: user.email, phone: s.phone || user.phone }));
@@ -58,22 +88,38 @@ export default function Checkout() {
     try {
       const r = await api<{ order: Order; email: string }>('/orders', {
         body: {
-          items: lines.map(l => ({ productId: l.productId, qty: l.qty })),
+          items: lines.map(l => ({ productId: l.productId, qty: l.qty, options: l.options })),
           customer: { name: ship.name, email: ship.email, phone: ship.phone },
           address: { line: ship.line, city: ship.city, pin: ship.pin },
           payment,
           mode,
+          coupon: coupon?.code,
         },
       });
       rememberGuestOrder({ orderNo: r.order.orderNo, email: r.email });
+      if (coupon) localStorage.removeItem(COUPON_KEY); // welcome code is used up
+      setPlaced(r.order);
       clear();
-      toast(`Order ${r.order.orderNo} placed successfully!`);
-      router.push(`/orders?no=${encodeURIComponent(r.order.orderNo)}`);
+      setBusy(false);
+      celebrate({ kind: 'order', orderNo: r.order.orderNo, total: inr(r.order.total) });
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
     }
   };
+
+  if (placed) {
+    return (
+      <section className="section"><div className="container"><div className="panel empty">
+        <h3>Order {placed.orderNo} placed 🎉</h3>
+        <p className="muted">Thank you! Total {inr(placed.total)}{placed.discount ? ` (you saved ${inr(placed.discount)})` : ''}.</p>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Link href={`/orders?no=${encodeURIComponent(placed.orderNo)}`} className="btn">Track My Order</Link>
+          <Link href="/menu" className="btn ghost">Order More</Link>
+        </div>
+      </div></div></section>
+    );
+  }
 
   if (ready && lines.length === 0 && !busy) {
     return (
@@ -138,7 +184,7 @@ export default function Checkout() {
                 <p className="muted" style={{ marginTop: 0 }}>{mode === 'delivery' ? `${ship.line}, ${ship.city} ${ship.pin}` : 'Pick up at shop'}</p>
                 <p className="muted">Payment: <b style={{ color: 'var(--text)' }}>{payment}</b></p>
                 {lines.map(l => (
-                  <div key={l.productId} className="sum-row" style={{ color: 'var(--text)' }}><span>{l.qty} × {l.name}</span><span>{inr(l.price * l.qty)}</span></div>
+                  <div key={l.key} className="sum-row" style={{ color: 'var(--text)' }}><span>{l.qty} × {l.name}</span><span>{inr(l.price * l.qty)}</span></div>
                 ))}
               </>
             )}
@@ -148,22 +194,44 @@ export default function Checkout() {
               {step < 2 ? (
                 <button className="btn" onClick={next}>Continue</button>
               ) : (
-                <button className="btn" onClick={placeOrder} disabled={busy}>{busy ? 'Placing order…' : `Place Order · ${inr(subtotal)}`}</button>
+                <button className="pay-btn" onClick={placeOrder} disabled={busy}>
+                  {busy ? (
+                    'Placing order…'
+                  ) : (
+                    <>
+                      <Lock size={17} strokeWidth={2.4} /> Pay {inr(total)}
+                    </>
+                  )}
+                </button>
               )}
             </div>
           </div>
           <div className="panel">
             <h3>Order Summary</h3>
             {lines.map(l => (
-              <div key={l.productId} style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 12 }}>
+              <div key={l.key} style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 12 }}>
                 <img src={l.image} alt="" style={{ width: 48, height: 48, borderRadius: 10, objectFit: 'cover' }} />
                 <span style={{ flex: 1 }}>{l.name}<br /><small className="muted">Qty {l.qty}</small></span>
                 <b>{inr(l.price * l.qty)}</b>
               </div>
             ))}
+            <div className="coupon-box">
+              {coupon ? (
+                <div className="coupon-on">
+                  <span><b>{coupon.code}</b> applied · {coupon.label}</span>
+                  <button onClick={() => setCoupon(null)} aria-label="Remove coupon">Remove</button>
+                </div>
+              ) : (
+                <form onSubmit={e => { e.preventDefault(); applyCoupon(); }}>
+                  <input value={couponText} onChange={e => setCouponText(e.target.value.toUpperCase())} placeholder="Coupon code" aria-label="Coupon code" maxLength={30} />
+                  <button disabled={couponBusy || !couponText.trim()}>{couponBusy ? '…' : 'Apply'}</button>
+                </form>
+              )}
+            </div>
             <div className="sum-row"><span>Subtotal</span><span>{inr(subtotal)}</span></div>
+            {discount ? <div className="sum-row"><span>Discount ({coupon?.code})</span><span style={{ color: 'var(--brand)', fontWeight: 600 }}>−{inr(discount)}</span></div> : null}
             <div className="sum-row"><span>Delivery</span><span style={{ color: 'var(--brand)', fontWeight: 600 }}>FREE</span></div>
-            <div className="sum-row total"><span>Total</span><span>{inr(subtotal)}</span></div>
+            <div className="sum-row total"><span>Total</span><span>{inr(total)}</span></div>
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { inr } from '@/lib/format';
 import { useCart } from '@/lib/store';
+import { optionsLabel } from '@/lib/productOptions';
 
 export default function CartPage() {
   const { lines, subtotal, setQty, remove, ready } = useCart();
@@ -28,20 +29,21 @@ export default function CartPage() {
           <div className="split">
             <div className="panel">
               {lines.map(l => (
-                <div key={l.productId} className="cart-line">
+                <div key={l.key} className="cart-line">
                   <img src={l.image} alt="" />
                   <div>
                     <b>{l.name}</b>
+                    {l.options ? <small className="muted" style={{ display: 'block', fontSize: 'var(--fs-xs)' }}>{optionsLabel(l.options)}</small> : null}
                     <div className="price" style={{ fontSize: 'var(--fs-base)' }}>{inr(l.price)}</div>
                   </div>
                   <span className="qty">
-                    <button onClick={() => setQty(l.productId, l.qty - 1)} aria-label={`Less ${l.name}`}><Minus size={14} /></button>
+                    <button onClick={() => setQty(l.key, l.qty - 1)} aria-label={`Less ${l.name}`}><Minus size={14} /></button>
                     <span>{l.qty}</span>
-                    <button onClick={() => setQty(l.productId, l.qty + 1)} aria-label={`More ${l.name}`}><Plus size={14} /></button>
+                    <button onClick={() => setQty(l.key, l.qty + 1)} aria-label={`More ${l.name}`}><Plus size={14} /></button>
                   </span>
                   <span className="line-total" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <b>{inr(l.price * l.qty)}</b>
-                    <button className="link-btn" style={{ color: 'var(--bad)' }} onClick={() => remove(l.productId)} aria-label={`Remove ${l.name}`}><Trash2 size={17} /></button>
+                    <button className="link-btn" style={{ color: 'var(--bad)' }} onClick={() => remove(l.key)} aria-label={`Remove ${l.name}`}><Trash2 size={17} /></button>
                   </span>
                 </div>
               ))}

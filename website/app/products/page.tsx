@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { api, MenuItem } from '@/lib/api';
 import { useFetch } from '@/lib/store';
 import { ProductGrid } from '@/components/ui';
@@ -13,6 +14,8 @@ const SORTS = {
 };
 type SortKey = keyof typeof SORTS;
 const PAGE = 8;
+/** How many page numbers the pager shows at once. */
+const WINDOW = 5;
 
 export default function ProductsPage() {
   const { data, loading, error, reload } = useFetch(() => api<{ items: MenuItem[] }>('/menu'), []);
@@ -21,6 +24,12 @@ export default function ProductsPage() {
   const sorted = useMemo(() => [...(data?.items ?? [])].sort(SORTS[sort].fn), [data, sort]);
   const pages = Math.max(1, Math.ceil(sorted.length / PAGE));
   const shown = sorted.slice((page - 1) * PAGE, page * PAGE);
+  // First of the 5 visible page numbers: keeps the current page in the middle where possible.
+  const first = Math.max(1, Math.min(page - Math.floor(WINDOW / 2), pages - WINDOW + 1));
+  const go = (n: number) => {
+    setPage(Math.min(pages, Math.max(1, n)));
+    window.scrollTo({ top: 0 });
+  };
 
   return (
     <section className="section">
@@ -39,11 +48,20 @@ export default function ProductsPage() {
         </div>
         <ProductGrid items={shown} loading={loading} error={error} onRetry={reload} />
         {pages > 1 ? (
-          <div className="pager">
-            {Array.from({ length: pages }, (_, i) => (
-              <button key={i} className={page === i + 1 ? 'on' : ''} onClick={() => { setPage(i + 1); window.scrollTo({ top: 0 }); }}>{i + 1}</button>
+          <nav className="pager" aria-label="Pages">
+            <button className="pager-arrow" onClick={() => go(page - 1)} disabled={page === 1} aria-label="Previous page">
+              <ChevronLeft size={18} />
+            </button>
+            {/* 5 page numbers at a time, moving along with the current page */}
+            {Array.from({ length: Math.min(WINDOW, pages) }, (_, i) => first + i).map(n => (
+              <button key={n} className={page === n ? 'on' : ''} onClick={() => go(n)} aria-current={page === n ? 'page' : undefined}>
+                {n}
+              </button>
             ))}
-          </div>
+            <button className="pager-arrow" onClick={() => go(page + 1)} disabled={page === pages} aria-label="Next page">
+              <ChevronRight size={18} />
+            </button>
+          </nav>
         ) : null}
       </div>
     </section>

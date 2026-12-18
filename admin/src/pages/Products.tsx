@@ -6,6 +6,7 @@ import { errorMessage } from '../api/client';
 import { useApi } from '../api/useApi';
 import { inr } from '../format';
 import { LoadState, PageHead, Switch, toast } from '../components/ui';
+import StarPicker from '../components/StarPicker';
 
 const DEFAULT_CATEGORIES = ['Coffee', 'Latte', 'Espresso', 'Specials', 'Iced', 'Tea'];
 
@@ -21,7 +22,12 @@ export default function Products() {
     () => [...new Set([...items.map(p => p.category), ...DEFAULT_CATEGORIES])],
     [items],
   );
-  const [draft, setDraft] = useState({ name: '', category: DEFAULT_CATEGORIES[0], price: '' });
+  const [draft, setDraft] = useState<{ name: string; category: string; price: string; rating: number | null }>({
+    name: '',
+    category: DEFAULT_CATEGORIES[0],
+    price: '',
+    rating: null,
+  });
 
   const rows = useMemo(
     () => items.filter(p => (cat === 'All' || p.category === cat) && p.name.toLowerCase().includes(q.trim().toLowerCase())),
@@ -39,9 +45,9 @@ export default function Products() {
     }
     setSaving(true);
     try {
-      const p = await api.createProduct({ name: draft.name.trim(), category: draft.category, price });
+      const p = await api.createProduct({ name: draft.name.trim(), category: draft.category, price, rating: draft.rating });
       setData(d => (d ? { ...d, items: [...d.items, p], total: d.total + 1 } : d));
-      setDraft({ name: '', category: draft.category, price: '' });
+      setDraft({ name: '', category: draft.category, price: '', rating: null });
       setAdding(false);
       toast('Product saved successfully!');
     } catch (err) {
@@ -56,6 +62,18 @@ export default function Products() {
     try {
       replace(await api.updateProduct(p.id, { active }));
       toast(`${p.name} ${active ? 'enabled' : 'disabled'} successfully!`);
+    } catch (err) {
+      replace(p);
+      toast(errorMessage(err), 'error');
+    }
+  };
+
+  /** Website stars for a product (null = from its reviews). */
+  const setRating = async (p: Product, rating: number | null) => {
+    replace({ ...p, rating });
+    try {
+      replace(await api.updateProduct(p.id, { rating }));
+      toast(rating ? `${p.name}: ${rating} star${rating > 1 ? 's' : ''} saved!` : `${p.name}: rating set back to Auto`);
     } catch (err) {
       replace(p);
       toast(errorMessage(err), 'error');
@@ -79,6 +97,10 @@ export default function Products() {
             </select>
           </label>
           <label className="field">Price (₹)<input inputMode="numeric" value={draft.price} onChange={e => setDraft({ ...draft, price: e.target.value.replace(/[^\d]/g, '') })} /></label>
+          <div className="field">
+            Rating (website stars)
+            <StarPicker value={draft.rating} label="New product" onChange={rating => setDraft({ ...draft, rating })} />
+          </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
             <button className="btn" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save product'}</button>
             <button className="btn ghost" type="button" onClick={() => setAdding(false)}>Cancel</button>
@@ -101,7 +123,7 @@ export default function Products() {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Sold</th><th>Active</th></tr>
+              <tr><th>Product</th><th>Category</th><th>Price</th><th>Rating</th><th>Stock</th><th>Sold</th><th>Active</th></tr>
             </thead>
             <tbody>
               {rows.map(p => (
@@ -114,6 +136,7 @@ export default function Products() {
                   </td>
                   <td>{p.category}</td>
                   <td><b>{inr(p.price)}</b></td>
+                  <td><StarPicker value={p.rating} label={p.name} onChange={r => setRating(p, r)} /></td>
                   <td>{p.stock < 30 ? <span className="badge warn">{p.stock} left</span> : p.stock}</td>
                   <td className="muted">{p.sold.toLocaleString('en-IN')}</td>
                   <td><Switch on={p.active} label={`${p.name} active`} onChange={v => setActive(p, v)} /></td>

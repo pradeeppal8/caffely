@@ -67,10 +67,25 @@ export type Order = {
   total: number;
   payment: string;
   deliveryAddress: string;
+  /** Coupon used (e.g. BREWCLUB10) and the ₹ it took off. */
+  coupon?: string;
+  discount?: number;
   /** When each status was reached (older orders may not have it). */
   statusHistory?: { status: OrderStatus; at: string }[];
   customer?: { name: string; phone: string } | null;
-  items: { name: string; qty: number; price: number; image?: string }[];
+  items: { name: string; qty: number; price: number; image?: string; options?: string; productId?: string }[];
+};
+
+/** My Account page data (GET /public/account). */
+export type Account = {
+  user: Customer;
+  profile: {
+    dob: string;
+    joinedAt: string;
+    addresses: { id: string; label: string; line: string; isDefault: boolean }[];
+    payments: { id: string; type: 'card' | 'upi'; brand: string; last4: string; upi: string; isDefault: boolean }[];
+  };
+  rewards: { points: number; tier: string; orders: number };
 };
 
 export type Customer = { id: string; name: string; email: string; phone: string };

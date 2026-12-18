@@ -104,6 +104,141 @@ publicApi.get(
   }),
 );
 
+/* ───────── My Account (website) ───────── */
+
+const TIERS = [
+  [1000, 'Platinum'],
+  [400, 'Gold'],
+  [150, 'Silver'],
+  [0, 'Bronze'],
+];
+/** Profile, saved addresses / payment labels and reward points (1 point per ₹10 spent). */
+async function accountView(c) {
+  const [agg] = await Order.aggregate([
+    { $match: { customer: c._id, status: { $ne: 'Cancelled' } } },
+    { $group: { _id: null, spent: { $sum: '$total' }, count: { $sum: 1 } } },
+  ]);
+  const points = Math.floor((agg?.spent ?? 0) / 10);
+  return {
+    user: publicCustomer(c),
+    profile: {
+      dob: c.dob || '',
+      joinedAt: c.joinedAt,
+      addresses: (c.addresses || []).map(a => ({ id: a.id, label: a.label, line: a.line, isDefault: !!a.isDefault })),
+      payments: (c.payments || []).map(p => ({
+        id: p.id,
+        type: p.type,
+        brand: p.brand || '',
+        last4: p.last4 || '',
+        upi: p.upi || '',
+        isDefault: !!p.isDefault,
+      })),
+    },
+    rewards: { points, tier: TIERS.find(([min]) => points >= min)[1], orders: agg?.count ?? 0 },
+  };
+}
+const loadMe = async req => {
+  const c = await Customer.findById(req.customerId);
+  if (!c) throw new HttpError(401, 'Please log in');
+  return c;
+};
+/** Keeps exactly one default in a list (the first one when none is marked). */
+const oneDefault = (list, id) => {
+  list.forEach(x => (x.isDefault = id ? x.id === id : x.isDefault));
+  if (list.length && !list.some(x => x.isDefault)) list[0].isDefault = true;
+};
+
+publicApi.get('/account', requireCustomer, asyncRoute(async (req, res) => res.json(await accountView(await loadMe(req)))));
+
+publicApi.put(
+  '/account',
+  requireCustomer,
+  asyncRoute(async (req, res) => {
+    const c = await loadMe(req);
+    const b = req.body || {};
+    if (b.name !== undefined) {
+      const name = str(b.name, 80);
+      if (!name) throw new HttpError(400, 'Enter your name');
+      c.name = name;
+    }
+    if (b.phone !== undefined) {
+      const phone = str(b.phone, 30);
+      if (phone && !/^[+\d][\d\s-]{6,}$/.test(phone)) throw new HttpError(400, 'Enter a valid phone number');
+      c.phone = phone;
+    }
+    if (b.dob !== undefined) {
+      const dob = str(b.dob, 10);
+      if (dob && !/^\d{2}\/\d{2}\/\d{4}$/.test(dob)) throw new HttpError(400, 'Date of birth must look like 12/04/1995');
+      c.dob = dob;
+    }
+    await c.save();
+    res.json(await accountView(c));
+  }),
+);
+
+publicApi.post(
+  '/account/addresses',
+  requireCustomer,
+  asyncRoute(async (req, res) => {
+    const c = await loadMe(req);
+    const label = str(req.body?.label, 30) || 'Home';
+    const line = str(req.body?.line, 200);
+    if (line.length < 8) throw new HttpError(400, 'Enter the full address');
+    if (c.addresses.length >= 10) throw new HttpError(400, 'You can save up to 10 addresses');
+    c.addresses.push({ label, line, isDefault: !!req.body?.isDefault });
+    oneDefault(c.addresses, req.body?.isDefault ? c.addresses[c.addresses.length - 1].id : null);
+    await c.save();
+    res.status(201).json(await accountView(c));
+  }),
+);
+
+publicApi.post(
+  '/account/payments',
+  requireCustomer,
+  asyncRoute(async (req, res) => {
+    const c = await loadMe(req);
+    const b = req.body || {};
+    if (c.payments.length >= 10) throw new HttpError(400, 'You can save up to 10 payment methods');
+    if (b.type === 'card') {
+      const last4 = String(b.last4 || '');
+      if (!/^\d{4}$/.test(last4)) throw new HttpError(400, 'Enter the last 4 digits of the card');
+      c.payments.push({ type: 'card', brand: str(b.brand, 20) || 'Card', last4 });
+    } else if (b.type === 'upi') {
+      const upi = str(b.upi, 60).toLowerCase();
+      if (!/^[\w.-]{2,}@[a-z]{2,}$/.test(upi)) throw new HttpError(400, 'Enter a valid UPI ID, like name@okaxis');
+      c.payments.push({ type: 'upi', upi });
+    } else throw new HttpError(400, 'Choose card or UPI');
+    oneDefault(c.payments, null);
+    await c.save();
+    res.status(201).json(await accountView(c));
+  }),
+);
+
+for (const kind of ['addresses', 'payments']) {
+  publicApi.delete(
+    `/account/${kind}/:id`,
+    requireCustomer,
+    asyncRoute(async (req, res) => {
+      const c = await loadMe(req);
+      c[kind] = c[kind].filter(x => x.id !== req.params.id);
+      oneDefault(c[kind], null);
+      await c.save();
+      res.json(await accountView(c));
+    }),
+  );
+  publicApi.patch(
+    `/account/${kind}/:id/default`,
+    requireCustomer,
+    asyncRoute(async (req, res) => {
+      const c = await loadMe(req);
+      if (!c[kind].some(x => x.id === req.params.id)) throw new HttpError(404, 'Not found');
+      oneDefault(c[kind], req.params.id);
+      await c.save();
+      res.json(await accountView(c));
+    }),
+  );
+}
+
 /* ───────── theme colour (admin → Settings → Mobile App Color Palette) ───────── */
 
 publicApi.get(
@@ -133,7 +268,8 @@ publicApi.get(
         price: p.price,
         image: p.image,
         sold: p.sold,
-        rating: Math.round((byId.get(p.id)?.avg ?? 4.8) * 10) / 10,
+        // stars set in the admin panel, else the reviews' average
+        rating: p.rating ?? Math.round((byId.get(p.id)?.avg ?? 4.8) * 10) / 10,
         reviews: byId.get(p.id)?.count ?? 0,
       })),
     });
@@ -165,6 +301,56 @@ publicApi.get(
 /* ───────── orders ───────── */
 
 const PAYMENTS = ['UPI', 'Credit/Debit Card', 'Net Banking', 'Cash on Delivery'];
+
+/** Website coupons. BREWCLUB10 = the newsletter welcome code: 10% off a customer's first order. */
+const COUPONS = { BREWCLUB10: { percent: 10, firstOrderOnly: true, label: '10% off your first order' } };
+/** Checks a coupon for this email → { code, percent, label } (throws a friendly 400 if not usable). */
+async function checkCoupon(raw, email) {
+  const code = str(raw, 30).toUpperCase();
+  const c = COUPONS[code];
+  if (!c) throw new HttpError(400, 'This coupon code is not valid');
+  if (c.firstOrderOnly && email) {
+    const customer = await Customer.findOne({ email: String(email).toLowerCase() }).select('_id');
+    if (customer && (await Order.exists({ customer: customer._id, status: { $ne: 'Cancelled' } }))) {
+      throw new HttpError(400, `${code} is for your first order only`);
+    }
+  }
+  return { code, percent: c.percent, label: c.label };
+}
+
+/** GET /api/public/coupons/:code?email= — can this coupon be used? */
+publicApi.get(
+  '/coupons/:code',
+  asyncRoute(async (req, res) => res.json(await checkCoupon(req.params.code, str(req.query.email, 120)))),
+);
+
+/**
+ * Drink options from the product page (website/lib/productOptions.ts — keep the same) and what
+ * they add to the price (₹). Prices are always worked out here, never taken from the browser.
+ */
+const OPTION_PRICES = {
+  size: { 'Regular (300ml)': -30, 'Medium (400ml)': 0, 'Large (500ml)': 40 },
+  milk: { 'Whole Milk': 0, 'Oat Milk': 40, 'Almond Milk': 40 },
+  sweetness: { Standard: 0, 'Less Sweet': 0, 'Extra Sweet': 0 },
+  // takeaway-cup colour (no extra price)
+  colour: Object.fromEntries(
+    ['Kraft Brown', 'Green', 'Yellow', 'Blue', 'Grey', 'Purple', 'Orange', 'Mocha', 'Sand', 'Lime', 'Red', 'Teal'].map(c => [c, 0]),
+  ),
+};
+/** Checks the chosen options → { extra ₹, label like "Large (500ml) · Oat Milk" }. */
+function lineOptions(raw) {
+  if (!raw || typeof raw !== 'object') return { extra: 0, label: '' };
+  let extra = 0;
+  const parts = [];
+  for (const [group, prices] of Object.entries(OPTION_PRICES)) {
+    const v = raw[group];
+    if (v === undefined || v === null || v === '') continue;
+    if (!(v in prices)) throw new HttpError(400, `Unknown ${group}: ${String(v).slice(0, 40)}`);
+    extra += prices[v];
+    parts.push(group === 'colour' ? `${v} cup` : v);
+  }
+  return { extra, label: parts.join(' · ') };
+}
 export const DELIVERY_FEE = 0; // free delivery (as in the design)
 
 const orderView = o => ({
@@ -178,10 +364,14 @@ const orderView = o => ({
   total: o.total,
   payment: o.payment,
   deliveryAddress: o.deliveryAddress,
+  coupon: o.coupon || '',
+  discount: o.discount || 0,
   items: (o.items?.length ? o.items : [{ name: o.product?.name, qty: o.qty, price: o.total / o.qty }]).map(i => ({
     name: i.name,
     qty: i.qty,
     price: i.price,
+    options: i.options || "",
+    productId: String(i.product?._id ?? i.product ?? ''),
     image: i.product?.image || '',
   })),
 });
@@ -231,10 +421,14 @@ publicApi.post(
       const product = await Product.findOne({ _id: String(l.productId), active: true }).catch(() => null);
       if (!product) throw new HttpError(400, 'An item in your cart is no longer available');
       const qty = Math.min(Math.max(parseInt(l.qty, 10) || 1, 1), 20);
-      items.push({ product: product._id, name: product.name, qty, price: product.price, options: '' });
+      const opt = lineOptions(l.options);
+      items.push({ product: product._id, name: product.name, qty, price: Math.max(0, product.price + opt.extra), options: opt.label });
     }
     const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
-    const total = subtotal + (mode === 'Delivery' ? DELIVERY_FEE : 0);
+    // Coupon (worked out here — the browser only sends the code)
+    const coupon = b.coupon ? await checkCoupon(b.coupon, email) : null;
+    const discount = coupon ? Math.round((subtotal * coupon.percent) / 100) : 0;
+    const total = subtotal - discount + (mode === 'Delivery' ? DELIVERY_FEE : 0);
 
     const last = await Order.find().sort({ placedAt: -1 }).limit(200).select('orderNo');
     const maxNo = last.reduce((m, o) => Math.max(m, parseInt(o.orderNo.replace(/\D/g, ''), 10) || 0), 10000);
@@ -244,6 +438,8 @@ publicApi.post(
       product: items[0].product,
       qty: items.reduce((s, i) => s + i.qty, 0),
       total,
+      coupon: coupon?.code ?? '',
+      discount,
       status: 'Pending',
       statusHistory: [{ status: 'Pending', at: new Date() }],
       mode,
@@ -338,6 +534,7 @@ publicApi.post(
   asyncRoute(async (req, res) => {
     const email = requireEmail(req.body?.email);
     if (!(await Message.exists({ kind: 'subscribe', email }))) await Message.create({ kind: 'subscribe', email });
-    res.status(201).json({ ok: true });
+    // welcome code for the thank-you popup (10% off the first order — see COUPONS)
+    res.status(201).json({ ok: true, code: 'BREWCLUB10' });
   }),
 );

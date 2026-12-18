@@ -18,6 +18,8 @@ export type Product = {
   sold: number;
   image: string;
   active: boolean;
+  /** Stars on the website (1–5); null = average of the product's reviews. */
+  rating?: number | null;
 };
 
 export type Customer = {

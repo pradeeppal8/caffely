@@ -1306,3 +1306,13 @@ tbody tr.clickable { cursor: pointer; }
 @media (max-width: 720px) {
   .brand-row { grid-template-columns: 1fr; gap: 10px; }
 }
+
+/* Products → Rating (components/StarPicker.tsx) */
+.star-picker { display: inline-flex; align-items: center; gap: 1px; }
+.star-picker button {
+  padding: 2px; border: 0; background: none; color: #c9c4bd; cursor: pointer; line-height: 0;
+  transition: transform 0.12s;
+}
+.star-picker button.on { color: #f5b301; }
+.star-picker button:hover { transform: scale(1.15); }
+.star-picker .star-note { margin-left: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }

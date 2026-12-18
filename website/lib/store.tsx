@@ -3,18 +3,32 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { api, Customer, MenuItem, TOKEN_KEY } from './api';
+import { DrinkOptions, optionsExtra, optionsLabel } from './productOptions';
 
 /* ───────── Cart (kept in localStorage) ───────── */
 
-export type CartLine = { productId: string; name: string; price: number; image: string; qty: number };
+/**
+ * One cart line. `key` = product id, or product id + options when the drink was customised on
+ * its page (the same coffee in two sizes is two lines).
+ */
+export type CartLine = {
+  key: string;
+  productId: string;
+  name: string;
+  price: number;
+  image: string;
+  qty: number;
+  options?: DrinkOptions;
+};
 
 type CartState = {
   lines: CartLine[];
   count: number;
   subtotal: number;
-  add: (item: MenuItem, image: string, qty?: number) => void;
-  setQty: (productId: string, qty: number) => void;
-  remove: (productId: string) => void;
+  add: (item: MenuItem, image: string, qty?: number, options?: DrinkOptions) => void;
+  /** By line key (= product id for lines without options). */
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
   clear: () => void;
   ready: boolean;
 };
@@ -29,7 +43,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(CART_KEY);
-      if (raw) setLines(JSON.parse(raw));
+      // older carts had no line keys
+      if (raw) setLines((JSON.parse(raw) as CartLine[]).map(l => ({ ...l, key: l.key || l.productId })));
     } catch {
       /* corrupt cart → start empty */
     }
@@ -46,15 +61,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       ready,
       count: lines.reduce((s, l) => s + l.qty, 0),
       subtotal: lines.reduce((s, l) => s + l.price * l.qty, 0),
-      add: (item, image, qty = 1) =>
+      add: (item, image, qty = 1, options) =>
         setLines(ls => {
-          const hit = ls.find(l => l.productId === item.id);
-          if (hit) return ls.map(l => (l.productId === item.id ? { ...l, qty: Math.min(20, l.qty + qty) } : l));
-          return [...ls, { productId: item.id, name: item.name, price: item.price, image, qty }];
+          const key = options ? `${item.id}|${optionsLabel(options)}` : item.id;
+          const hit = ls.find(l => l.key === key);
+          if (hit) return ls.map(l => (l.key === key ? { ...l, qty: Math.min(20, l.qty + qty) } : l));
+          const price = Math.max(0, item.price + (options ? optionsExtra(options) : 0));
+          return [...ls, { key, productId: item.id, name: item.name, price, image, qty: Math.min(20, qty), options }];
         }),
-      setQty: (id, qty) =>
-        setLines(ls => (qty <= 0 ? ls.filter(l => l.productId !== id) : ls.map(l => (l.productId === id ? { ...l, qty: Math.min(20, qty) } : l)))),
-      remove: id => setLines(ls => ls.filter(l => l.productId !== id)),
+      setQty: (key, qty) =>
+        setLines(ls => (qty <= 0 ? ls.filter(l => l.key !== key) : ls.map(l => (l.key === key ? { ...l, qty: Math.min(20, qty) } : l)))),
+      remove: key => setLines(ls => ls.filter(l => l.key !== key)),
       clear: () => setLines([]),
     }),
     [lines, ready],
@@ -76,6 +93,8 @@ type AuthState = {
   login: (email: string, password: string) => Promise<void>;
   register: (data: { name: string; email: string; phone: string; password: string }) => Promise<void>;
   logout: () => void;
+  /** After the profile was edited (My Account). */
+  updateUser: (u: Customer) => void;
 };
 
 const USER_KEY = 'caffely-web-user';
@@ -125,6 +144,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
         setUser(null);
+      },
+      updateUser: u => {
+        localStorage.setItem(USER_KEY, JSON.stringify(u));
+        setUser(u);
       },
     }),
     [user, ready],

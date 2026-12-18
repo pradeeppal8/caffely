@@ -33,13 +33,23 @@ api.get(
   }),
 );
 
-const PRODUCT_FIELDS = ['name', 'category', 'price', 'stock', 'image', 'active'];
+const PRODUCT_FIELDS = ['name', 'category', 'price', 'stock', 'image', 'active', 'rating'];
 const pick = (body, fields) => Object.fromEntries(fields.filter(f => body?.[f] !== undefined).map(f => [f, body[f]]));
+/** Product fields from the admin panel; rating = 1–5 stars or null (= from reviews). */
+function productData(body) {
+  const data = pick(body, PRODUCT_FIELDS);
+  if (data.rating !== undefined && data.rating !== null) {
+    const r = Number(data.rating);
+    if (!(r >= 1 && r <= 5)) throw new HttpError(400, 'Rating must be 1 to 5 stars');
+    data.rating = Math.round(r * 2) / 2;
+  }
+  return data;
+}
 
 api.post(
   '/products',
   asyncRoute(async (req, res) => {
-    const data = pick(req.body, PRODUCT_FIELDS);
+    const data = productData(req.body);
     if (!data.name?.trim() || !data.category || !(Number(data.price) > 0)) {
       throw new HttpError(400, 'Name, category and a price above 0 are required');
     }
@@ -54,7 +64,7 @@ api.patch(
   '/products/:id',
   asyncRoute(async (req, res) => {
     assertId(req.params.id);
-    const product = await Product.findByIdAndUpdate(req.params.id, pick(req.body, PRODUCT_FIELDS), {
+    const product = await Product.findByIdAndUpdate(req.params.id, productData(req.body), {
       new: true,
       runValidators: true,
     });

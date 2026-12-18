@@ -47,6 +47,8 @@ const productSchema = new Schema(
     sold: { type: Number, default: 0, min: 0 },
     image: { type: String, default: '/images/cups/cup_m1.png' },
     active: { type: Boolean, default: true },
+    // Stars shown on the website (admin → Products). null = average of the product's reviews.
+    rating: { type: Number, min: 1, max: 5, default: null },
   },
   opts,
 );
@@ -62,6 +64,25 @@ const customerSchema = new Schema(
     joinedAt: { type: Date, default: Date.now },
     // Website account (optional — app / guest customers have none). Never sent to clients.
     passwordHash: { type: String, select: false },
+    // My Account page (website)
+    dob: { type: String, default: '' }, // DD/MM/YYYY
+    addresses: [
+      {
+        label: { type: String, trim: true, maxlength: 30 },
+        line: { type: String, trim: true, maxlength: 200 },
+        isDefault: { type: Boolean, default: false },
+      },
+    ],
+    // Saved payment methods: only a label — never card numbers (card brand + last 4, or a UPI id).
+    payments: [
+      {
+        type: { type: String, enum: ['card', 'upi'] },
+        brand: { type: String, trim: true, maxlength: 20 },
+        last4: { type: String, match: /^\d{4}$/ },
+        upi: { type: String, trim: true, maxlength: 60 },
+        isDefault: { type: Boolean, default: false },
+      },
+    ],
   },
   {
     ...opts,
@@ -102,6 +123,9 @@ const orderSchema = new Schema(
     ],
     deliveryAddress: { type: String, default: '' },
     payment: { type: String, default: '' },
+    // Coupon used on the website (e.g. BREWCLUB10) and the ₹ it took off the total.
+    coupon: { type: String, default: '' },
+    discount: { type: Number, default: 0, min: 0 },
     // When each status was reached (order tracking on the website).
     statusHistory: [{ _id: false, status: String, at: Date }],
   },

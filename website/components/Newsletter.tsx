@@ -4,11 +4,13 @@ import { useState } from 'react';
 import { Coffee } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/store';
+import { useCelebrate } from '@/components/Celebration';
 
 export default function Newsletter() {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const toast = useToast();
+  const celebrate = useCelebrate();
   return (
     <div className="newsletter">
       <div>
@@ -20,9 +22,9 @@ export default function Newsletter() {
           e.preventDefault();
           setBusy(true);
           try {
-            await api('/subscribe', { body: { email } });
+            const r = await api<{ code?: string }>('/subscribe', { body: { email } });
             setEmail('');
-            toast('Subscribed successfully! ☕');
+            celebrate({ kind: 'subscribe', code: r.code || 'BREWCLUB10' });
           } catch (err) {
             toast((err as Error).message, 'error');
           } finally {

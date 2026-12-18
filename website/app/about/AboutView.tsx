@@ -1,11 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronsRight, CupSoda, Coffee, Cake, Heart, Mail, Star } from 'lucide-react';
+import { useRef, useState, useCallback } from 'react';
+import { ArrowLeft, ArrowRight, ChevronsRight, CupSoda, Coffee, Cake, Heart, Mail, Star, Check } from 'lucide-react';
 import { api, MenuItem, Review } from '@/lib/api';
 import { productPhoto } from '@/lib/format';
 import { useCart, useFetch, useToast } from '@/lib/store';
+import { COUPON_KEY } from '@/components/Celebration';
+import SectionParty from '@/components/SectionParty';
 
 /* About page — design: dark hero · category strip · special coffee / dessert sliders ·
    coffee-beans banner · happy customers · newsletter. Colours follow admin → Settings. */
@@ -43,7 +45,9 @@ function ProductCard({ item, index }: { item: MenuItem; index: number }) {
   return (
     <article className="ab-card">
       <div className="ab-card-photo">
-        <img src={photo} alt={item.name} loading="lazy" />
+        <Link href={`/products/${item.id}`} aria-label={`${item.name} details`}>
+          <img src={photo} alt={item.name} loading="lazy" />
+        </Link>
         <button
           className={`ab-heart ${fav ? 'on' : ''}`}
           onClick={() => setFav(f => !f)}
@@ -52,7 +56,9 @@ function ProductCard({ item, index }: { item: MenuItem; index: number }) {
           <Heart size={16} fill={fav ? 'currentColor' : 'none'} />
         </button>
       </div>
-      <h3>{item.name}</h3>
+      <h3>
+        <Link href={`/products/${item.id}`}>{item.name}</Link>
+      </h3>
       <p>
         {item.category} · ★ {item.rating.toFixed(1)} · freshly made for you
       </p>
@@ -158,34 +164,61 @@ function Customers() {
 function Newsletter() {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
+  /** Welcome code after subscribing → the section celebrates in place. */
+  const [code, setCode] = useState<string | null>(null);
+  /** The BOOM party plays for 5 s, then hides. */
+  const [party, setParty] = useState(false);
+  const endParty = useCallback(() => setParty(false), []);
   const toast = useToast();
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code ?? '');
+      toast(`Code ${code} copied — use it at checkout`);
+    } catch {
+      toast(`Your code: ${code}`);
+    }
+  };
   return (
-    <section className="ab-news">
+    <section className={`ab-news ${party ? 'booming' : ''}`}>
       <img className="ab-news-beans left" src="/images/about/beans-left.png" alt="" />
       <img className="ab-news-beans right" src="/images/about/beans-right.png" alt="" />
+      {party ? <SectionParty duration={5000} onDone={endParty} /> : null}
       <div className="container">
-        <h2>Join in and get 15% off!</h2>
-        <p>Subscribe to our newsletter and get a 15% discount code.</p>
-        <form
-          onSubmit={async e => {
-            e.preventDefault();
-            setBusy(true);
-            try {
-              await api('/subscribe', { body: { email } });
-              setEmail('');
-              toast('Subscribed! Your 15% code is on its way ☕');
-            } catch (err) {
-              toast((err as Error).message, 'error');
-            } finally {
-              setBusy(false);
-            }
-          }}>
-          <label className="ab-email">
-            <Mail size={16} />
-            <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Email address" aria-label="Email address" />
-          </label>
-          <button disabled={busy}>{busy ? '…' : 'Subscribe'}</button>
-        </form>
+        {code ? <p className="subscribe-kicker dark">🎉 You&apos;re in! Welcome to the Caffely Club! 🎉</p> : null}
+        <h2>Join in and get 10% off!</h2>
+        <p>Subscribe to our newsletter and get a 10% discount code for your first order.</p>
+        {code ? (
+          <div className="subscribe-done light" role="status">
+            <span className="subscribe-thanks">
+              <span className="subscribe-check"><Check size={14} strokeWidth={3} /></span> Subscription Confirmed!
+            </span>
+            <button type="button" onClick={copy} aria-label={`Copy code ${code}`}>🎁 Code: {code} (10% OFF)</button>
+          </div>
+        ) : (
+          <form
+            onSubmit={async e => {
+              e.preventDefault();
+              setBusy(true);
+              try {
+                const r = await api<{ code?: string }>('/subscribe', { body: { email } });
+                const c = r.code || 'BREWCLUB10';
+                localStorage.setItem(COUPON_KEY, c);
+                setEmail('');
+                setCode(c);
+                setParty(true);
+              } catch (err) {
+                toast((err as Error).message, 'error');
+              } finally {
+                setBusy(false);
+              }
+            }}>
+            <label className="ab-email">
+              <Mail size={16} />
+              <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Email address" aria-label="Email address" />
+            </label>
+            <button disabled={busy}>{busy ? '…' : 'Subscribe'}</button>
+          </form>
+        )}
       </div>
     </section>
   );

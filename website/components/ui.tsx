@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Minus, Plus, ShoppingBag } from 'lucide-react';
 import { MenuItem } from '@/lib/api';
 import { inr, productPhoto } from '@/lib/format';
@@ -23,10 +24,11 @@ export function ProductCard({ item }: { item: MenuItem }) {
   const inCart = lines.find(l => l.productId === item.id);
   return (
     <article className="card product">
-      <div className="photo"><img src={photo} alt={item.name} loading="lazy" /></div>
+      {/* Photo + name open the product page */}
+      <Link href={`/products/${item.id}`} className="photo" aria-label={`${item.name} details`}><img src={photo} alt={item.name} loading="lazy" /></Link>
       <div className="body">
         <span className="chip" style={{ alignSelf: 'flex-start' }}>{item.category}</span>
-        <h3>{item.name}</h3>
+        <h3><Link href={`/products/${item.id}`} className="product-link">{item.name}</Link></h3>
         <Stars value={item.rating} />
         <div className="meta">
           <span className="price">{inr(item.price)}</span>

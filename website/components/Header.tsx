@@ -98,6 +98,7 @@ export default function Header() {
                 {account ? (
                   <div className="account-pop" role="menu">
                     <div className="who"><b>{user.name}</b><span>{user.email}</span></div>
+                    <Link href="/account" role="menuitem"><User size={17} /> My Account</Link>
                     <Link href="/orders" role="menuitem"><Package size={17} /> My Orders</Link>
                     <button onClick={signOut} role="menuitem" className="danger"><LogOut size={17} /> Logout</button>
                   </div>
@@ -149,7 +150,8 @@ export default function Header() {
           <ShoppingBag size={21} />Cart
           {cartCount ? <span className="badge-count">{cartCount}</span> : null}
         </Link>
-        <Link href="/login" className={isActive(path, '/login') ? 'active' : ''}>
+        {/* Signed in → My Account, otherwise the login page */}
+        <Link href={user ? '/account' : '/login'} className={isActive(path, user ? '/account' : '/login') ? 'active' : ''}>
           <User size={21} />Account
         </Link>
       </nav>
